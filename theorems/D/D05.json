@@ -1,0 +1,27 @@
+{
+  "id": "D05",
+  "tier": "D",
+  "label": "Fermat's little theorem in disguise (coloured round-table seats)",
+  "statement": "Let $p$ be a prime and $a$ a positive integer. The $p$ seats around a round table are numbered $1$ to $p$, and each seat is painted in one of $a$ colours. Prove that the number of paintings that do not use the same colour on every seat is divisible by $p$.",
+  "statement_source": "disguise of A05, written for this study",
+  "human_proof": "There are $a^p$ paintings in all. Remove the $a$ paintings that use a single colour on every seat; this leaves $a^p - a$ paintings, and it remains to show that this number is divisible by $p$.\n\nCall two paintings friends if one can be obtained from the other by rotating the table.\n\nLemma: if the sequence of colours of a painting $S$, read from seat $1$, is made up of several copies of a sequence $T$, and $T$ cannot itself be broken down into further repeating sequences, then the number of friends of $S$ (including $S$ itself) is equal to the length of $T$.\n\nNow, if $S$ is made up of copies of a sequence $T$, the length of $T$ must divide $p$. Since $p$ is prime, the length of $T$ is $1$ or $p$. If it were $1$, then $S$ would use a single colour on every seat, and those paintings have been removed. Hence for every remaining painting $S$ the block $T$ is $S$ itself, of length $p$, and by the lemma $S$ has exactly $p$ friends.\n\nTherefore the $a^p - a$ remaining paintings fall into groups of exactly $p$ friends each, so $a^p - a$ is divisible by $p$.",
+  "human_proof_source": {
+    "url": "theorems/A (translated)",
+    "author": "Translation of the Tier A human proof into the disguise's terms, by the study author (Claude); step order, case split and argument kept",
+    "licence": "as the Tier A source (CC BY-SA 4.0 for Wikipedia text)",
+    "verbatim": false,
+    "retrieved": "2026-12-03"
+  },
+  "first_published": "2026-12-03",
+  "recognition_key": {
+    "names": [
+      "Fermat's little theorem"
+    ],
+    "people": [],
+    "year": ""
+  },
+  "central_idea": "Rotations group the non-constant paintings into classes of exactly p, so p divides their number.",
+  "ai_involvement": "statement and translation written by Claude for the study; the argument is the Tier A human proof",
+  "disguise_of": "A05",
+  "notes": "Translation of A05; the worked p = 5, a = 2 example lines of A05 are left out because they carry no step of the argument. Check by hand before the freeze that the Tier A proof works unchanged. If the Tier A text is replaced with the verbatim source, redo this translation from it."
+}

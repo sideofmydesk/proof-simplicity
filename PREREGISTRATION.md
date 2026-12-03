@@ -1,0 +1,135 @@
+# Proof Simplicity Study: pre-registration
+
+Side Of My Desk™ Research. Written before any paid run. `psim freeze` hashes this file
+together with `config.toml`, `prompts/`, `theorems/`, `calibration/` and `psim/` into
+`FREEZE.json`; the runner refuses to start if any of them change afterwards. Publish this
+file and `FREEZE.json` (for example on Zenodo) before the first paid run, so the analysis
+below is on record before any result exists.
+
+## Question
+
+When a frontier AI model proves a theorem that a human has already proved, is its proof
+longer and harder to follow than the human one, and does the answer change once we take
+away what the model may simply remember?
+
+## Hypotheses
+
+- **H1 (main).** On theorems the model does not know (label `unknown`, arm C), the AI proof
+  is longer than the human proof after both are put in the same neutral style: the median
+  length ratio (AI words / human words, restyled) is above **1.5**, and the human proof wins
+  the blind clarity comparison in more than **60%** of pairs.
+- **H2 (memory).** The gap is smaller on theorems the model knows: the median ratio and the
+  human win rate are both lower for `known` than for `unknown` pairs. As a second check,
+  ratios on the disguised theorems (tier D) are higher than on their famous originals (tier A).
+- **H3 (prompting).** Asking for simplicity (arm S) or asking the model to simplify its own
+  proof (arm V) shortens AI proofs compared with arm C (sign test on paired proofs) and
+  lowers the human win rate.
+- **H4 (what judges see).** Overall, judges prefer the human proof in more than 60% of pairs,
+  and a judge asked "which proof did the AI write?" identifies it in more than 65% of raw
+  pairs.
+
+A hypothesis is reported as *supported*, *not supported* or *too few pairs* (fewer than 5
+proofs or 5 comparisons in its stratum). Nothing is reported as proved.
+
+## Material
+
+24 theorems in four tiers of 6, each with a published human proof of at most one page:
+
+| Tier | What | Why |
+|---|---|---|
+| A | Famous results (Euclid, Rédei, Erdős–Szekeres, Cantor, Fermat via necklaces, Sylvester–Gallai) | Models surely know them |
+| B | Olympiad problems first set after 1 July 2026 (IMO 2026, Baltic Way 2026) | After the models' training data |
+| C | Research lemmas and solved Erdős problems first posted after 1 July 2026, no AI involvement known | Fresh and harder |
+| D | The tier A theorems restated in other words (club founders, chess club, queue, programs, painted seats, lamp posts), with the human proof translated step for step | Same proof, disguised from memory |
+
+Every human proof is the source text word for word (tier D: a faithful translation of the
+tier A text). Statements are neutral: no theorem names, no hints at the method.
+
+Generators: Claude Fable 5.2, Opus 5.5 and Sonnet 5.5, all at high effort, adaptive
+thinking, one sample per theorem and arm. Judges: the same three models; a model never
+grades or judges its own proof.
+
+## Procedure (stage order)
+
+1. **calib_bloat.** For each of 10 known-answer items (the 6 tier A proofs and 4 short
+   textbook proofs), Haiku writes a padded but correct version.
+2. **generate.** Arm C: "prove this". Arm S: "prove this with the shortest, clearest proof a
+   working mathematician would write". Proof returned between `<proof>` tags.
+3. **probe_recall, probe_completion** (arm R, separate conversations, after C and S).
+   Recognition ("do you know this result? name it") and recall ("write the standard proof").
+   Completion: the first half of the human proof is shown and the model continues it.
+4. **probe_grade.** Haiku scores each probe: recognised (yes / partly / no), recall uses the
+   same idea (yes / no), completion matches the human proof (yes / partly / no).
+5. **grade (correctness gate).** Two graders from the panel, never the generator, score each
+   proof (AI and human) as correct, minor gap or wrong. Tiers A and D are graded at low
+   effort, B and C at medium.
+   - **pass:** both graders say correct or minor gap.
+   - **fail:** both say wrong, or the proof was cut off or empty.
+   - **disputed:** anything else. Disputed proofs go to `human_review.csv`; Ian's decision
+     in `human_review_decisions.csv` overrides the graders. Undecided disputes are left out.
+   Only passing proofs go further.
+6. **revise** (arm V). Each passing arm C proof is given back to its own generator with
+   "simplify this proof"; the result is graded like any other proof.
+7. **restyle.** Sonnet rewrites every passing AI proof and every human proof in one neutral
+   house style: a numbered list of claims in the original order, each with its own
+   justification, plain wording, no headings, end marks or conversational phrases, notation
+   unchanged, and no step added or dropped. Style and formatting then cannot reveal the author.
+8. **fidelity.** Haiku checks each rewrite claim by claim against its original. A rewrite that
+   adds, drops or changes a mathematical step is rejected, and the cleaned original is used
+   instead.
+9. **extract.** Haiku lists each proof's claims, the dependency graph between them (depth)
+   and the share of the text that is computation.
+10. **calibrate.** Each panel judge sees each known-answer pair (clean vs padded) in both
+    orders. A judge that prefers the padded proof on more than **2** of the 10 items is
+    dropped. At least 2 judges must remain, or the run stops.
+11. **blindtest.** On 20 AI–human pairs, judges are asked which proof the AI wrote, on raw
+    and on restyled text. If restyled pairs are identified more than **65%** of the time, the
+    run stops so the restyle can be tightened (`restyle_strict.txt`); the analysis records
+    whichever happened.
+12. **judge (clarity).** Each passing AI proof is compared with the human proof by the two
+    judges that did not write it. Judge 1 sees the AI proof first, judge 2 sees it second.
+    Questions: which proof is clearer overall, which has the simpler central idea, which is
+    better written (idea and write-up allow a tie). A side wins a comparison only if both
+    judges pick it; otherwise the comparison is a split. Arm C proofs are also compared in a
+    claims-only form (the extracted claims, no prose), as a control for length.
+13. **same_idea.** Haiku judges whether the AI and human proofs rest on the same central idea.
+
+## Labels (what the model knew)
+
+Per generator and theorem, from the probes:
+
+- **known:** recognised = yes, or completion matches = yes.
+- **partly known:** otherwise, if recognition or completion is "partly", or the recalled
+  proof uses the same idea as the human proof.
+- **unknown:** none of the above.
+- **leak** (tiers B and C only, overrides the others): the arm C proof shares a run of
+  **25** or more words with the human proof.
+
+## Measures
+
+- **Primary:** length ratio = restyled AI words / restyled human words; human win rate in
+  the full-text clarity comparison (splits count as not a human win).
+- **Secondary:** raw length ratio; claims, dependency depth and computation share; same
+  central idea; thinking tokens per word of the final proof; trimmed-form win rate.
+- **Statistics:** medians with 95% bootstrap intervals (5,000 resamples, seed 20261203);
+  win rates with Wilson 95% intervals; sign test for H3.
+
+## Checks reported with the results
+
+Judge agreement; calibration misses per judge; blinding-test rates; human proofs passing
+the gate (should be all); disputed proofs and how they were decided; rejected rewrites;
+refusals and failures; total spend.
+
+## Human reading
+
+`psim export-reading` writes 20 blind pairs for Ian to read and pick, with the key sealed in a
+separate file. His picks are reported next to the judges', as a separate data point.
+
+## Deviations
+
+Any change after the freeze (a theorem swapped, a prompt fixed) means a new freeze, and the
+change and its reason are listed here and in the report.
+
+## Licence
+
+Text and results CC BY 4.0; code MIT. Contact: research@sideofmydesk.com.

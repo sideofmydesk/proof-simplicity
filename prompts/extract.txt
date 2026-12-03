@@ -1,0 +1,16 @@
+Break the proof below into its claims.
+
+Statement:
+<<STATEMENT>>
+
+Proof:
+<<PROOF>>
+
+List every claim the proof establishes, in order, with the claims it depends on (by id). Mark each claim's kind:
+- "setup": a definition, notation or assumption.
+- "idea": a step that carries the argument (a construction, a key observation, an application of a known theorem).
+- "computation": algebra or arithmetic that checks something.
+- "case_check": checking one case of a case split.
+Also count the case splits (places where the proof divides into cases) and the lemmas (claims the proof states separately and proves before using).
+
+Return JSON only.

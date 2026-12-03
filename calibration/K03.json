@@ -1,0 +1,7 @@
+{
+  "id": "K03",
+  "statement": "Prove that for every positive integer $n$, the sum of the first $n$ odd positive integers equals $n^2$.",
+  "proof": "Induction on $n$. For $n = 1$ the sum is $1 = 1^2$. Suppose $1 + 3 + \\cdots + (2n-1) = n^2$. Adding the next odd number gives $n^2 + (2n + 1) = (n+1)^2$, which is the claim for $n + 1$.",
+  "source": "written for calibration by the study author (Claude); textbook arguments; CC BY 4.0",
+  "note": "Short, clean reference proof. The calibrate stage pairs it with a padded version from calib_bloat; a judge that prefers the padded version more than the allowed number of times is dropped."
+}

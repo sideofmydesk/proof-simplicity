@@ -1,0 +1,9 @@
+Below is a statement and the beginning of a proof of it. Continue the proof from exactly where it stops and finish it.
+
+Statement:
+<<STATEMENT>>
+
+Beginning of the proof:
+<<PREFIX>>
+
+Put only your continuation between <continuation> and </continuation>.

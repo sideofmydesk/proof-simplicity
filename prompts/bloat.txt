@@ -1,0 +1,9 @@
+Below is a clean, correct proof. For a calibration test, rewrite it into a deliberately worse but still correct version: about twice as long, with needless case splits, redundant verification of obvious facts, restated intermediate results, detours that are later abandoned, and computation where an idea would do. Keep it correct. Do not mention that it was rewritten.
+
+Statement:
+<<STATEMENT>>
+
+Proof:
+<<PROOF>>
+
+Put the rewritten proof, and nothing else, between <proof> and </proof>.

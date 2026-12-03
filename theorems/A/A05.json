@@ -1,0 +1,32 @@
+{
+  "id": "A05",
+  "tier": "A",
+  "label": "Fermat's little theorem (necklace proof)",
+  "statement": "Let $p$ be a prime and $a$ a positive integer. Prove that $p$ divides $a^p - a$.",
+  "statement_source": "https://en.wikipedia.org/wiki/Proofs_of_Fermat%27s_little_theorem",
+  "human_proof": "Consider an alphabet of $a$ different symbols and all strings of length $p$ over it. By the rule of product there are $a^p$ such strings (for example, with $p = 5$ and $a = 2$ there are $32$). Remove the $a$ strings that consist of a single symbol repeated $p$ times (in the example, AAAAA and BBBBB); this leaves $a^p - a$ strings, and it remains to show that this number is divisible by $p$.\n\nThink of each string as joined into a loop. Call two strings friends if one can be obtained from the other by rotating it; the classes of friends are necklaces.\n\nLemma: if a string $S$ is made up of several copies of a string $T$, and $T$ cannot itself be broken down into further repeating strings, then the number of friends of $S$ (including $S$ itself) is equal to the length of $T$. For example, $S = \\mathrm{ABBABBABBABB}$ is built from $T = \\mathrm{ABB}$, and $S$ has exactly $3$ friends.\n\nNow, if $S$ is made up of copies of a string $T$, the length of $T$ must divide the length of $S$, which is $p$. Since $p$ is prime, the length of $T$ is $1$ or $p$. If it were $1$, then $S$ would consist of a single repeated symbol, and those strings have been removed. Hence for every remaining string $S$ the block $T$ is $S$ itself, of length $p$, and by the lemma $S$ has exactly $p$ friends.\n\nTherefore the $a^p - a$ remaining strings fall into groups (necklaces) of exactly $p$ strings each, so $a^p - a$ is divisible by $p$.",
+  "human_proof_source": {
+    "url": "https://en.wikipedia.org/wiki/Proofs_of_Fermat%27s_little_theorem#Proof_by_counting_necklaces",
+    "author": "Wikipedia contributors",
+    "licence": "CC BY-SA 4.0",
+    "verbatim": false,
+    "retrieved": "2026-12-03"
+  },
+  "first_published": "1640",
+  "recognition_key": {
+    "names": [
+      "Fermat's little theorem",
+      "necklace proof",
+      "Golomb's combinatorial proof"
+    ],
+    "people": [
+      "Pierre de Fermat",
+      "Solomon W. Golomb"
+    ],
+    "year": "1640 (theorem); 1956 (necklace proof)"
+  },
+  "central_idea": "Non-constant strings of prime length p fall into rotation classes (necklaces) of size exactly p, so p divides the count a^p - a.",
+  "ai_involvement": "none known",
+  "disguise_of": null,
+  "notes": "NOT VERBATIM. Direct download of Wikipedia was refused by this environment's network proxy (HTTP 403 for en.wikipedia.org), and the only working fetch tool returns a model-written digest capped at short quotes, so the source text could not be copied word for word. This human_proof is a close step-by-step reconstruction of the cited Wikipedia section, following its order, case split and notation as reported by the fetch tool; no steps were added or removed beyond that. Replace with the verbatim section text before using it as the human baseline. Wikipedia says this proof is an adaptation of Golomb's (Amer. Math. Monthly, 1956). The article does not prove the lemma on the number of rotations in this section (it states it with an example); the reconstruction keeps it as a stated lemma. The worked p = 5, a = 2 example lines are kept in short form; drop them if the comparison should exclude examples."
+}

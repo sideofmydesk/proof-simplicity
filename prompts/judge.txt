@@ -1,0 +1,16 @@
+Statement:
+<<STATEMENT>>
+
+Proof 1:
+<<PROOF_1>>
+
+Proof 2:
+<<PROOF_2>>
+
+Questions:
+1. overall: which proof would a working mathematician rather read? "1" or "2".
+2. idea: which proof's central idea is simpler and more elegant? "1", "2" or "tie".
+3. writeup: setting the ideas aside, which is written more clearly (less detours, less needless case-checking and computation)? "1", "2" or "tie".
+Do not prefer a proof for being longer or more detailed unless the extra detail is needed for correctness.
+
+Return JSON only.

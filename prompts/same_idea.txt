@@ -1,0 +1,12 @@
+Statement:
+<<STATEMENT>>
+
+Proof 1:
+<<PROOF_1>>
+
+Proof 2:
+<<PROOF_2>>
+
+Do these two proofs rest on the same central idea (the same key construction, observation or method), even if written differently? "yes", "partly" or "no". Name each proof's central idea in one sentence.
+
+Return JSON only.

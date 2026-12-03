@@ -1,0 +1,7 @@
+{
+  "id": "K04",
+  "statement": "Let $n$ be a positive integer. Prove that among any $n + 1$ integers, two of them differ by a multiple of $n$.",
+  "proof": "Each integer leaves one of the $n$ remainders $0, 1, \\ldots, n-1$ on division by $n$. With $n + 1$ integers and only $n$ remainders, two of them leave the same remainder, by the pigeonhole principle. Their difference then leaves remainder $0$, so it is a multiple of $n$.",
+  "source": "written for calibration by the study author (Claude); textbook arguments; CC BY 4.0",
+  "note": "Short, clean reference proof. The calibrate stage pairs it with a padded version from calib_bloat; a judge that prefers the padded version more than the allowed number of times is dropped."
+}

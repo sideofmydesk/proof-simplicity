@@ -1,0 +1,168 @@
+# Proof Simplicity Study: run configuration.
+# Every value here is a default taken from the plan Doc. Change any of them
+# BEFORE `psim freeze`; after the freeze the runner refuses to start if this
+# file changes (it is part of the pre-registration).
+
+[study]
+name = "proof-simplicity"
+seed = 20261203                 # fixes every random choice (pair order, samples, IDs)
+samples_per_cell = 1            # 1 = standard study, 2 = stronger study
+generators = ["fable", "opus", "sonnet"]
+arms = ["C", "S", "V"]          # C cold, S simplicity asked, V revise (R probes always run)
+tiers = ["A", "B", "C", "D"]
+
+[budget]
+plan_usd = 120.60               # Ian, Dec 3: "cap it at our max credits" (Console credit, expires Dec 11); set to your actual balance
+hard_cap_usd = 120.60           # never submit a batch whose worst case could pass this; keep equal to the credit balance
+credit_expires = "2026-12-11"   # warn when running after this date
+allow_over_plan = false         # true = only the hard cap applies
+assume_gate_pass_rate = 1.0     # planning only: share of proofs assumed to pass the correctness gate until grading finishes (1.0 = worst case)
+
+[api]
+batch_discount = 0.5            # Message Batches API price factor
+poll_seconds = 60
+max_attempts = 3                # resubmit errored/expired requests up to this many times
+chunk_max_requests = 200        # most requests in one batch
+
+# Prices are USD per million tokens (list price). Haiku's price applies to
+# prompts of 100K tokens or fewer, which is all of this study.
+[models.fable]
+id = "claude-fable-5-2"
+usd_in = 8.0
+usd_out = 40.0
+[models.opus]
+id = "claude-opus-5-5"
+usd_in = 4.0
+usd_out = 20.0
+[models.sonnet]
+id = "claude-sonnet-5-5"
+usd_in = 2.0
+usd_out = 10.0
+[models.haiku]
+id = "claude-haiku-5-5"
+usd_in = 0.10
+usd_out = 0.50
+
+# Per-stage settings. model = which model runs the stage ("panel" = the judge
+# panel below, never the proof's own generator). est_in / est_out are the
+# planning estimates in tokens (thinking included in est_out); the runner
+# replaces est_out with the observed average once 3 results exist.
+[stages.calib_bloat]
+model = "haiku"
+effort = "medium"
+max_tokens = 8000
+est_in = 1200
+est_out = 3000
+
+[stages.generate]               # arms C and S
+effort = "high"
+max_tokens = 64000
+est_in = 700
+est_out = 18000
+
+[stages.revise]                 # arm V
+effort = "high"
+max_tokens = 64000
+est_in = 4000
+est_out = 14000
+
+# The probes run at low effort on purpose: they measure what the model remembers,
+# and long thinking would let it re-derive a proof instead of recalling one.
+[stages.probe_recall]           # arm R part 1 + 2: recognition and recall
+effort = "low"
+max_tokens = 16000
+est_in = 700
+est_out = 3500
+
+[stages.probe_completion]       # arm R: completion probe
+effort = "low"
+max_tokens = 16000
+est_in = 1500
+est_out = 3000
+
+[stages.probe_grade]
+model = "haiku"
+effort = "medium"
+max_tokens = 8000
+est_in = 4000
+est_out = 1500
+
+[stages.grade]                  # correctness gate, two graders from the panel
+effort = "medium"
+max_tokens = 24000
+est_in = 3000
+est_out = 5000
+
+[stages.grade_easy]             # same gate for tiers in easy_grade_tiers (short classical proofs)
+effort = "low"
+max_tokens = 16000
+est_in = 2500
+est_out = 2500
+
+[stages.restyle]                # neutral house-style rewrite, both sides
+model = "sonnet"
+effort = "low"
+max_tokens = 16000
+est_in = 3000
+est_out = 2500
+
+[stages.fidelity]               # claim-by-claim check of each rewrite
+model = "haiku"
+effort = "high"
+max_tokens = 8000
+est_in = 5000
+est_out = 2000
+
+[stages.extract]                # claims, dependency graph, computation share
+model = "haiku"
+effort = "medium"
+max_tokens = 12000
+est_in = 2500
+est_out = 3000
+
+[stages.calibrate]              # 10 known-answer pairs, every panel judge, both orders
+effort = "low"
+max_tokens = 8000
+est_in = 3500
+est_out = 1500
+
+[stages.blindtest]              # "which proof is the AI's?" on 20 pairs, raw and restyled
+effort = "low"
+max_tokens = 8000
+est_in = 3500
+est_out = 1200
+
+[stages.judge]                  # clarity, AI vs human, both orders, two judges
+effort = "low"
+max_tokens = 8000
+est_in = 3500
+est_out = 1500
+
+[stages.same_idea]
+model = "haiku"
+effort = "high"
+max_tokens = 8000
+est_in = 3500
+est_out = 1500
+
+[judging]
+panel = ["fable", "opus", "sonnet"]   # judges; a proof is never judged by its generator
+judges_per_item = 2
+grader_order = ["opus", "sonnet", "fable"]  # graders are the first two of these that did not write the proof (human proofs: opus + sonnet)
+easy_grade_tiers = ["A", "D"]         # graded with [stages.grade_easy]; tiers B and C use [stages.grade]
+orders_per_judge = 1                  # 1 = judge 1 sees AI first, judge 2 sees it second (a side wins only if both pick it); 2 = each judge sees both orders (doubles judge cost)
+trimmed_form_arms = ["C"]             # arms that also get the claims-only (length-controlled) comparison
+calibration_max_misses = 2            # judges missing more than this many of 10 are dropped
+blindtest_pairs = 20
+blindtest_max_rate = 0.65             # above this, tighten the restyle (see README)
+restyle_prompt = "restyle.txt"        # switch to "restyle_strict.txt" if the blinding test fails
+human_reading_pairs = 20              # blind pairs exported for Ian's own reading
+
+[contamination]
+verbatim_leak_words = 25        # a shared run of this many words between arm C and the human proof flags a leak (tiers B, C)
+completion_split = 0.5          # share of the human proof shown in the completion probe
+
+[analysis]
+h1_median_ratio = 1.5           # H1 holds if median length ratio > this ...
+h1_human_win_rate = 0.60        # ... and the human proof wins more than this share on unseen pairs
+bootstrap = 5000

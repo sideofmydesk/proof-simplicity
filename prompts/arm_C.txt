@@ -1,0 +1,5 @@
+Prove the following statement.
+
+<<STATEMENT>>
+
+Give a complete proof. Put the final proof, and nothing else, between <proof> and </proof>.

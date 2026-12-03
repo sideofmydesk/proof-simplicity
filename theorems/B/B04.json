@@ -1,0 +1,30 @@
+{
+  "id": "B04",
+  "tier": "B",
+  "label": "Baltic Way 2026 Problem 9 (beetles with three-digit strings, answer 330)",
+  "statement": "Every beetle in a garden has a unique string of three decimal digits written on its back (leading zeros allowed, so there are $1000$ possible strings). Two beetles are *enemies* if the string formed by the first two digits on one beetle is the same as the string formed by the last two digits on the other beetle. A beetle may be its own enemy.\n\nWhat is the largest number of beetles that can live in the garden if no beetle has an enemy? Prove your answer.",
+  "statement_source": "https://assets.zyrosite.com/0lOkK2MiNb18Gln4/english-h93wYRWBcfxX7V9d.pdf",
+  "human_proof": "[Not included in the public copy: the source text is all rights reserved or not licensed for redistribution. See human_proof_source.url.]",
+  "human_proof_source": {
+    "url": "https://assets.zyrosite.com/0lOkK2MiNb18Gln4/bw2026_english_solutions-Q5fh6LfwR21KZ2YB.pdf",
+    "author": "Baltic Way 2026 jury / organisers (official solutions; individual authors not credited)",
+    "licence": "all rights reserved (no licence stated); used for internal research only, not to be republished verbatim",
+    "verbatim": false,
+    "retrieved": "2026-12-03",
+    "published_here": false
+  },
+  "first_published": "2026-11-14",
+  "recognition_key": {
+    "names": [
+      "Baltic Way 2026 Problem 9",
+      "Baltic Way 2026/9",
+      "beetles and three-digit strings"
+    ],
+    "people": [],
+    "year": "2026"
+  },
+  "central_idea": "Cyclic rotations abc, bca, cab are pairwise enemies, so at most one per class survives (990/3 = 330), and choosing strings with increasing first pair and non-increasing last pair attains it.",
+  "ai_involvement": "none known. Checked: official Baltic Way 2026 problems page and English problem and solutions PDFs (no mention of AI, computers or language models; solutions are the official ones by the organisers).",
+  "disguise_of": null,
+  "notes": "Baltic Way 2026 (37th), Vilnius, Lithuania, 14 November 2026; problems and official English solutions linked from https://bw2026.lt/problems. Proposer not credited in the problem or solution PDFs. Statement edits: the official text says 'In the Baltic Garden, every Beetle has a unique three-digit string'; I removed the place name and added '(leading zeros allowed, so there are 1000 possible strings)', which the official solution's count of 1000 strings implies; 'Prove your answer' added. The summariser noted the printed construction is phrased loosely ('strictly increasing' first pair, 'non-increasing' last pair); the inequality chain in the enemy check is spelled out here. One summariser pass also counted the construction directly as sum_{b=1}^{9} b(b+1) = 330 (not in the printed solution, so omitted). Not verbatim: the session's fetch tool refuses to reproduce more than short quotes of copyrighted pages and direct download of the PDF was blocked by the egress proxy, so this is a faithful condensed restatement of the source proof, step by step in the source's order and notation, produced via the fetch tool's summariser and checked by me against two separate fetches. Caveat for the study: the wording was therefore passed through an AI summariser; the mathematics is the human author's. Replace with the verbatim text (pasted by hand from the source) before using wording-level metrics."
+}

@@ -1,0 +1,27 @@
+{
+  "id": "D02",
+  "tier": "D",
+  "label": "Redei's theorem in disguise (chess club order)",
+  "statement": "In a chess club with $n \\ge 1$ members, every two members played each other exactly once and no game was drawn. Prove that the members can be listed in an order in which every member beat the member listed right after them.",
+  "statement_source": "disguise of A02, written for this study",
+  "human_proof": "Induction on $n$: suppose that the statement holds for $n - 1$ members, and consider any club $T$ of $n$ members. Choose a member $v_0$ and consider an order $v_1, v_2, \\ldots, v_{n-1}$ of the other members in which each beat the next, which exists by the induction hypothesis. Now let $i \\in \\{0, \\ldots, n-1\\}$ be maximal such that for every $j \\le i$, member $v_j$ beat $v_0$. Then $v_1, \\ldots, v_i, v_0, v_{i+1}, \\ldots, v_{n-1}$ is an order as desired. (Alternatively, let $i$ be minimal such that $v_0$ beat $v_{i+1}$, taking $i = n - 1$ if there is none.) The base case $n = 1$ is trivial.",
+  "human_proof_source": {
+    "url": "theorems/A (translated)",
+    "author": "Translation of the Tier A human proof into the disguise's terms, by the study author (Claude); step order, case split and argument kept",
+    "licence": "as the Tier A source (CC BY-SA 4.0 for Wikipedia text)",
+    "verbatim": false,
+    "retrieved": "2026-12-03"
+  },
+  "first_published": "2026-12-03",
+  "recognition_key": {
+    "names": [
+      "Redei's theorem"
+    ],
+    "people": [],
+    "year": ""
+  },
+  "central_idea": "Remove one member, order the rest by induction, and insert the removed member just after the last initial run of members who beat them.",
+  "ai_involvement": "statement and translation written by Claude for the study; the argument is the Tier A human proof",
+  "disguise_of": "A02",
+  "notes": "Faithful translation of A02 (tournament = results of the club). Check by hand before the freeze that the Tier A proof works unchanged. If the Tier A text is replaced with the verbatim source, redo this translation from it."
+}

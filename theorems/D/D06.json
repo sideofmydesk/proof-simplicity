@@ -1,0 +1,27 @@
+{
+  "id": "D06",
+  "tier": "D",
+  "label": "Sylvester-Gallai in disguise (lamp posts in a park)",
+  "statement": "Finitely many lamp posts stand in a flat park, and they are not all on one straight line. Treat each post as a point. Prove that some straight line passes through exactly two of the posts.",
+  "statement_source": "disguise of A06, written for this study",
+  "human_proof": "Call a line through two or more posts a connecting line, and a connecting line through exactly two posts an ordinary line. Among all pairs consisting of a post $P$ and a connecting line $\\ell$ not containing $P$, choose a pair with the smallest positive distance from $P$ to $\\ell$ (such pairs exist because the posts are not all on one line, and there are finitely many of them). Let $Q$ be the foot of the perpendicular from $P$ to $\\ell$. Suppose, for contradiction, that $\\ell$ is not ordinary, so it contains at least three posts. Then at least two of these posts lie on the same side of $Q$ (one of them possibly equal to $Q$). Let $A$ be the one of these two closest to $Q$, and $B$ the other. Let $m$ be the connecting line through $P$ and $B$. The perpendicular from $A$ to $m$ is shorter than the perpendicular from $P$ to $\\ell$: the right triangle formed by $A$, $B$ and the foot of the perpendicular from $A$ to $m$ is similar to, and contained in, the right triangle $PQB$. So the pair $(A, m)$ has a smaller positive distance than $(P, \\ell)$, contradicting the choice of $(P, \\ell)$. Hence $\\ell$ is an ordinary line.",
+  "human_proof_source": {
+    "url": "theorems/A (translated)",
+    "author": "Translation of the Tier A human proof into the disguise's terms, by the study author (Claude); step order, case split and argument kept",
+    "licence": "as the Tier A source (CC BY-SA 4.0 for Wikipedia text)",
+    "verbatim": false,
+    "retrieved": "2026-12-03"
+  },
+  "first_published": "2026-12-03",
+  "recognition_key": {
+    "names": [
+      "Sylvester-Gallai"
+    ],
+    "people": [],
+    "year": ""
+  },
+  "central_idea": "Take the post-line pair at the smallest positive distance; a line with three posts would give a closer pair by similar triangles.",
+  "ai_involvement": "statement and translation written by Claude for the study; the argument is the Tier A human proof",
+  "disguise_of": "A06",
+  "notes": "Faithful translation of A06. Check by hand before the freeze that the Tier A proof works unchanged. If the Tier A text is replaced with the verbatim source, redo this translation from it."
+}

@@ -1,0 +1,33 @@
+{
+  "id": "C05",
+  "tier": "C",
+  "label": "Fractional cover bound for (r-1)-matchings in r-graphs, tau* <= (r+1)/2 nu (Wang 2026, Thm 1)",
+  "statement": "For $r\\ge 2$, an $r$-graph $H$ is a set of $r$-element subsets, called edges, of a finite vertex set. An $(r-1)$-matching of $H$ is a set of edges no two of which share $r-1$ vertices, and $\\nu(H)$ denotes the maximum size of an $(r-1)$-matching. Let $\\tau^*(H)$ be the minimum total weight of an assignment of nonnegative weights to the $(r-1)$-element vertex sets such that the $(r-1)$-subsets of every edge receive total weight at least $1$. (A fractional $(r-1)$-matching of $H$ assigns a weight $y_f\\ge 0$ to every edge $f$ so that the edges containing any $(r-1)$-set have total weight at most $1$; by linear programming duality, $\\tau^*(H)$ equals the maximum total weight of a fractional $(r-1)$-matching.)\n\nProve that every $r$-graph $H$ with $r\\ge 2$ satisfies\n$$\\tau^*(H)\\le \\frac{r+1}{2}\\,\\nu(H),$$\nand that equality holds when $H$ is the complete $r$-graph on $r+1$ vertices.",
+  "statement_source": "https://arxiv.org/abs/2609.35836",
+  "human_proof": "Let $y$ be a fractional $(r-1)$-matching of an $r$-graph $H$, let $\\nu=\\nu(H)$, and write $y(A)=\\sum_{f\\in A}y_f$ for $A\\subseteq H$. By duality, it suffices to show that $y(H)\\le\\frac{r+1}{2}\\nu$. Among all $(r-1)$-matchings of size $\\nu$, choose $M$ maximizing $y(M)$, and let $\\mathcal{S}$ be the set of $(r-1)$-subsets of edges of $M$, as in the bound $\\tau\\le r\\nu$. Since no two edges of $M$ share $r-1$ vertices, each set in $\\mathcal{S}$ lies in exactly one edge of $M$, and $|\\mathcal{S}|=r\\nu$. By maximality, every edge outside $M$ shares $r-1$ vertices with some edge of $M$. Let $P$ be the set of edges outside $M$ that share $r-1$ vertices with exactly one edge of $M$, and let $R$ be the set of the other edges outside $M$. For $e\\in M$, let $P_e$ be the set of edges of $P$ that share $r-1$ vertices with $e$, so that $P$ is the disjoint union of the sets $P_e$. Every edge of $M$ contains $r$ sets of $\\mathcal{S}$, every edge of $P$ at least one, and every edge of $R$ at least two, lying in different edges of $M$. Summing the constraints of $y$ at the sets in $\\mathcal{S}$ gives\n$$r\\,y(M)+y(P)+2\\,y(R)\\le r\\nu. \\tag{1}$$\nThe edges of $P$ are counted only once in (1), so it remains to bound $y(P)$.\n\n\\textbf{Claim.} Every $e\\in M$ satisfies $y(P_e)\\le 1+(r-2)\\,y_e$.\n\n\\emph{Proof of the claim.} Each $f\\in P_e$ shares $r-1$ vertices with no edge of $M\\setminus\\{e\\}$, so $(M\\setminus\\{e\\})\\cup\\{f\\}$ is an $(r-1)$-matching of size $\\nu$, and $y_f\\le y_e$ by the choice of $M$. Similarly, any two edges of $P_e$ share $r-1$ vertices, as otherwise replacing $e$ by both would give an $(r-1)$-matching of size $\\nu+1$. Write $e-u+v$ for $(e\\setminus\\{u\\})\\cup\\{v\\}$; every edge of $P_e$ has this form with $u\\in e$ and $v\\notin e$. If $P_e=\\emptyset$, there is nothing to prove; otherwise fix $e-u_0+v_0\\in P_e$. The edges $e-u_0+v$ of $P_e$ contain $e\\setminus\\{u_0\\}$, as does $e$, so their total weight is at most $1-y_e$. Every other edge $e-u+v$ of $P_e$ has $u\\ne u_0$, so it meets $e-u_0+v_0$ in the $r-2$ vertices of $e\\setminus\\{u,u_0\\}$, and in $v$ if $v=v_0$. As any two edges of $P_e$ share $r-1$ vertices, $v=v_0$, so the other edges have the form $e-u+v_0$ with $u\\in e\\setminus\\{u_0\\}$, and each has weight at most $y_e$. Therefore $y(P_e)\\le(1-y_e)+(r-1)\\,y_e=1+(r-2)\\,y_e$. $\\square$\n\nSumming the claim over $e\\in M$ gives $y(P)\\le\\nu+(r-2)\\,y(M)$, and adding this to (1) yields $2\\,y(H)=2\\,y(M)+2\\,y(P)+2\\,y(R)\\le(r+1)\\nu$. For $H=K^{(r)}_{r+1}$, the weight $\\frac12$ on each of the $r+1$ edges is a fractional $(r-1)$-matching, as each $(r-1)$-set lies in at most two edges; since $\\nu=1$, equality holds.",
+  "human_proof_source": {
+    "url": "https://arxiv.org/abs/2609.35836",
+    "author": "Sichen Wang",
+    "licence": "CC BY 4.0",
+    "verbatim": false,
+    "retrieved": "2026-12-03"
+  },
+  "first_published": "2026-09-24",
+  "recognition_key": {
+    "names": [
+      "A Tight Fractional Version of Generalized Tuza's Conjecture",
+      "arXiv:2609.35836",
+      "Theorem 1",
+      "Aharoni-Zerbib conjecture",
+      "generalized Tuza conjecture"
+    ],
+    "people": [
+      "Sichen Wang"
+    ],
+    "year": "2026"
+  },
+  "central_idea": "Take a maximum (r-1)-matching M of largest y-weight, sum the fractional-matching constraints over the (r-1)-subsets of edges of M, and show that the edges attached to a single e in M form a sunflower-like family of total weight at most 1+(r-2)y_e.",
+  "ai_involvement": "none known",
+  "disguise_of": null,
+  "notes": "Proof of Theorem 1 of arXiv:2609.35836v1 (v1 submitted 24 Sep 2026; CC BY 4.0 per the arXiv abstract and HTML pages). Transcribed into LaTeX from the arXiv HTML rendering, hence verbatim=false; wording otherwise unchanged. The paper's proof is split into a setup paragraph with inequality (1), Lemma 2 (y(P_e) <= 1+(r-2)y_e) with its proof, and a 'Proof of Theorem 1' paragraph; Lemma 2 is proved in the course of this argument and uses no other result of the paper, so it is inlined here as a Claim with the paper's own proof; the label 'Lemma 2' was changed to 'Claim' and the reference 'Equation 1' to '(1)'. Omitted the paper's one-paragraph remark (after Lemma 2) showing that maximizing y(M) is needed. The statement's definitions come from the paper's introduction; the LP-duality remark in the statement is the paper's own and is a standard fact. The equality claim for K_{r+1}^{(r)} also uses nu(K_{r+1}^{(r)})=1, noted in the paper's introduction (any two edges share r-1 vertices). The result is new for r>=4 per the paper (previous bound about 3r/4, Basit et al.). Proof is about 450 words, about two-thirds of a page. AI check: screened the full text (PDF summary and HTML) for AI, GPT, ChatGPT, Claude, Gemini, Codex, LLM, AlphaProof, Aristotle: no matches; the paper has no acknowledgements section. Single author."
+}

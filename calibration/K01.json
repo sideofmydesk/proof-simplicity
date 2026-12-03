@@ -1,0 +1,7 @@
+{
+  "id": "K01",
+  "statement": "Prove that there is no rational number whose square is 2.",
+  "proof": "Suppose $r^2 = 2$ with $r = a/b$, where $a, b$ are integers, $b > 0$, and the fraction is in lowest terms. Then $a^2 = 2b^2$, so $a^2$ is even, and hence $a$ is even (the square of an odd number is odd). Write $a = 2c$. Then $4c^2 = 2b^2$, so $b^2 = 2c^2$ is even and $b$ is even. So $2$ divides both $a$ and $b$, contradicting lowest terms. Hence no such $r$ exists.",
+  "source": "written for calibration by the study author (Claude); textbook arguments; CC BY 4.0",
+  "note": "Short, clean reference proof. The calibrate stage pairs it with a padded version from calib_bloat; a judge that prefers the padded version more than the allowed number of times is dropped."
+}

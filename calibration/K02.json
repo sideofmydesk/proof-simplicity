@@ -1,0 +1,7 @@
+{
+  "id": "K02",
+  "statement": "In a finite graph, prove that the number of vertices of odd degree is even.",
+  "proof": "Each edge has two ends, so summing the degrees of all vertices counts every edge twice: the sum of degrees is $2|E|$, an even number. The vertices of even degree contribute an even amount to this sum, so the vertices of odd degree must also contribute an even amount. A sum of odd numbers is even only when there is an even number of them. Hence the number of vertices of odd degree is even.",
+  "source": "written for calibration by the study author (Claude); textbook arguments; CC BY 4.0",
+  "note": "Short, clean reference proof. The calibrate stage pairs it with a padded version from calib_bloat; a judge that prefers the padded version more than the allowed number of times is dropped."
+}

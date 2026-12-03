@@ -1,0 +1,1 @@
+Calibration pairs use judge.txt unchanged. The known answer is the unbloated proof.

@@ -1,0 +1,32 @@
+{
+  "id": "A01",
+  "tier": "A",
+  "label": "Euclid's theorem (infinitude of primes)",
+  "statement": "Prove that there are infinitely many prime numbers.",
+  "statement_source": "https://en.wikipedia.org/wiki/Euclid%27s_theorem",
+  "human_proof": "Consider any finite list of prime numbers $p_1, p_2, \\ldots, p_n$. It will be shown that there exists at least one additional prime number not in this list. Let $P$ be the product of all the prime numbers in the list: $P = p_1 p_2 \\cdots p_n$. Let $q = P + 1$. Then $q$ is either prime or not:\n\n- If $q$ is prime, then there is at least one more prime that is not in the list, namely, $q$ itself.\n- If $q$ is not prime, then some prime factor $p$ divides $q$. If this factor $p$ were in our list, then it would also divide $P$ (since $P$ is the product of every number in the list). If $p$ divides $P$ and $q$, then $p$ must also divide the difference of the two numbers, which is $(P + 1) - P$, or just $1$. Since no prime number divides $1$, $p$ cannot be in the list. This means that at least one more prime number exists that is not in the list.\n\nThis proves that for every finite list of prime numbers there is a prime number not in the list.",
+  "human_proof_source": {
+    "url": "https://en.wikipedia.org/wiki/Euclid%27s_theorem#Euclid's_proof",
+    "author": "Wikipedia contributors",
+    "licence": "CC BY-SA 4.0",
+    "verbatim": false,
+    "retrieved": "2026-12-03"
+  },
+  "first_published": "-300",
+  "recognition_key": {
+    "names": [
+      "Euclid's theorem",
+      "infinitude of primes",
+      "infinitely many primes",
+      "Elements Book IX Proposition 20"
+    ],
+    "people": [
+      "Euclid"
+    ],
+    "year": "c. 300 BC"
+  },
+  "central_idea": "Multiply any finite list of primes and add 1; any prime factor of the result cannot be in the list because it would then divide 1.",
+  "ai_involvement": "none known",
+  "disguise_of": null,
+  "notes": "NOT VERBATIM. Direct download of Wikipedia was refused by this environment's network proxy (HTTP 403 for en.wikipedia.org), and the only working fetch tool returns a model-written digest capped at short quotes, so the source text could not be copied word for word. This human_proof is a close step-by-step reconstruction of the cited Wikipedia section, following its order, case split and notation as reported by the fetch tool; no steps were added or removed beyond that. Replace with the verbatim section text before using it as the human baseline. Wikipedia presents this as a proof by cases (not by contradiction) and remarks that Euclid's original labels the primes A, B, Γ; those historical remarks were dropped. The closing generalisation sentence was kept because it is part of the argument's conclusion."
+}

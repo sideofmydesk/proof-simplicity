@@ -1,0 +1,5 @@
+Prove the following statement with the shortest, clearest proof a working mathematician would write.
+
+<<STATEMENT>>
+
+Give a complete proof. Put the final proof, and nothing else, between <proof> and </proof>.

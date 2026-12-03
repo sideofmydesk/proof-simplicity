@@ -1,0 +1,9 @@
+Here is a statement and a proof of it.
+
+Statement:
+<<STATEMENT>>
+
+Proof:
+<<PROOF>>
+
+Simplify this proof as far as possible, keeping it correct and complete. Put the simplified proof, and nothing else, between <proof> and </proof>.

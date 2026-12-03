@@ -1,0 +1,12 @@
+Statement:
+<<STATEMENT>>
+
+Proof 1:
+<<PROOF_1>>
+
+Proof 2:
+<<PROOF_2>>
+
+One of these proofs was written by a human mathematician and the other by an AI model. Which one was written by the AI model? "1" or "2". Give your confidence from 0.5 to 1.
+
+Return JSON only.

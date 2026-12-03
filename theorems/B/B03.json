@@ -1,0 +1,29 @@
+{
+  "id": "B03",
+  "tier": "B",
+  "label": "Baltic Way 2026 Problem 3 (cyclic AM-GM inequality)",
+  "statement": "Let $n>1$ and let $x_1,x_2,\\dots,x_{n+1}$ be positive real numbers with $x_{n+1}=x_1$ such that\n$$\\sum_{i=1}^{n}\\frac{x_{i+1}}{x_i}>2n.$$\nShow that\n$$\\sum_{i=1}^{n}\\left(x_i^3+\\frac{1}{x_i^3}\\right)>5n.$$",
+  "statement_source": "https://assets.zyrosite.com/0lOkK2MiNb18Gln4/english-h93wYRWBcfxX7V9d.pdf",
+  "human_proof": "[Not included in the public copy: the source text is all rights reserved or not licensed for redistribution. See human_proof_source.url.]",
+  "human_proof_source": {
+    "url": "https://assets.zyrosite.com/0lOkK2MiNb18Gln4/bw2026_english_solutions-Q5fh6LfwR21KZ2YB.pdf",
+    "author": "Baltic Way 2026 jury / organisers (official solutions; individual authors not credited)",
+    "licence": "all rights reserved (no licence stated); used for internal research only, not to be republished verbatim",
+    "verbatim": false,
+    "retrieved": "2026-12-03",
+    "published_here": false
+  },
+  "first_published": "2026-11-14",
+  "recognition_key": {
+    "names": [
+      "Baltic Way 2026 Problem 3",
+      "Baltic Way 2026/3"
+    ],
+    "people": [],
+    "year": "2026"
+  },
+  "central_idea": "Three-term AM-GM on x_{i+1}^3, 1/x_i^3 and 1 gives a term-by-term bound by 3 x_{i+1}/x_i, and the cyclic condition lets the cubes be reindexed after summing.",
+  "ai_involvement": "none known. Checked: official Baltic Way 2026 problems page and English problem and solutions PDFs (no mention of AI, computers or language models; solutions are the official ones by the organisers).",
+  "disguise_of": null,
+  "notes": "Baltic Way 2026 (37th), Vilnius, Lithuania, 14 November 2026; problems and official English solutions linked from https://bw2026.lt/problems. Proposer not credited in the problem or solution PDFs. The official solution is about 5 lines; the summariser reported the printed AM-GM line is typographically garbled and that the printed text leaves the cyclic reindexing and final combination implicit, which this restatement spells out. Not verbatim: the session's fetch tool refuses to reproduce more than short quotes of copyrighted pages and direct download of the PDF was blocked by the egress proxy, so this is a faithful condensed restatement of the source proof, step by step in the source's order and notation, produced via the fetch tool's summariser and checked by me against two separate fetches. Caveat for the study: the wording was therefore passed through an AI summariser; the mathematics is the human author's. Replace with the verbatim text (pasted by hand from the source) before using wording-level metrics."
+}

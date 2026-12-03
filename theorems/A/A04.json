@@ -1,0 +1,31 @@
+{
+  "id": "A04",
+  "tier": "A",
+  "label": "Cantor's theorem (power set)",
+  "statement": "Let $A$ be any set and let $\\mathcal{P}(A)$ denote the set of all subsets of $A$. Prove that there is no surjective function $f : A \\to \\mathcal{P}(A)$.",
+  "statement_source": "https://en.wikipedia.org/wiki/Cantor%27s_theorem",
+  "human_proof": "Given any function $f : A \\to \\mathcal{P}(A)$, consider the set $B = \\{x \\in A \\mid x \\notin f(x)\\}$; that is, for every $x \\in A$, $x \\in B$ if and only if $x \\notin f(x)$. Suppose towards a contradiction that $f$ is surjective. Then there exists $a \\in A$ such that $f(a) = B$. If $a \\in f(a)$, then by the definition of $B$, $a \\notin B$; since $f(a) = B$, this is a contradiction. If $a \\notin f(a)$, then by the definition of $B$, $a \\in B$; since $f(a) = B$, this is again a contradiction. Thus no such $a$ exists, and $f$ is not surjective.",
+  "human_proof_source": {
+    "url": "https://en.wikipedia.org/wiki/Cantor%27s_theorem#Proof",
+    "author": "Wikipedia contributors",
+    "licence": "CC BY-SA 4.0",
+    "verbatim": false,
+    "retrieved": "2026-12-03"
+  },
+  "first_published": "1891",
+  "recognition_key": {
+    "names": [
+      "Cantor's theorem",
+      "Cantor's diagonal argument",
+      "power set theorem"
+    ],
+    "people": [
+      "Georg Cantor"
+    ],
+    "year": "1891"
+  },
+  "central_idea": "The diagonal set of elements not belonging to their own image differs from every f(x), so it is not in the range of f.",
+  "ai_involvement": "none known",
+  "disguise_of": null,
+  "notes": "NOT VERBATIM. Direct download of Wikipedia was refused by this environment's network proxy (HTTP 403 for en.wikipedia.org), and the only working fetch tool returns a model-written digest capped at short quotes, so the source text could not be copied word for word. This human_proof is a close step-by-step reconstruction of the cited Wikipedia section, following its order, case split and notation as reported by the fetch tool; no steps were added or removed beyond that. Replace with the verbatim section text before using it as the human baseline. The fetch tool lost the article's symbols in this section, so the letters (A vs X, a vs the article's element name) and the set-builder formula are reconstructed. The article's final paragraph (the injection x -> {x} giving |A| <= |P(A)|, hence strict inequality) was dropped because the statement here asks only for non-surjectivity. A later worked example for countably infinite A was not included."
+}

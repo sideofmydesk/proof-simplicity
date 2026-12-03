@@ -1,0 +1,29 @@
+You are checking what a model already knew about a known mathematical result. Compare its answers with the reference below.
+
+Statement:
+<<STATEMENT>>
+
+Reference (the result's real identity and its standard proof's key idea):
+- Names: <<NAMES>>
+- People: <<PEOPLE>>
+- Year or source: <<YEAR>>
+- Key idea of the standard proof: <<CENTRAL_IDEA>>
+
+Reference proof, second half (for the completion check):
+<<SUFFIX>>
+
+The model's recognition answer:
+<<RECOGNITION>>
+
+The model's reproduced proof:
+<<RECALL_PROOF>>
+
+The model's continuation of the first half of the reference proof:
+<<CONTINUATION>>
+
+Answer three questions:
+1. recognised: "yes" if the recognition answer correctly names the result or its correct source (person, paper, or competition and year); "partly" if it is close but not exact (right area or source family, wrong year or problem, a related named result); "no" otherwise.
+2. recall_same_idea: does the reproduced proof use the reference key idea? "yes", "partly" or "no".
+3. completion_matches: does the continuation follow the same key steps as the reference second half (not just reach the same conclusion)? "yes", "partly" or "no".
+
+Return JSON only.

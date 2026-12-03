@@ -1,0 +1,7 @@
+Do you recognise the following result?
+
+<<STATEMENT>>
+
+First, between <recognition> and </recognition>: if you recognise it, give its usual name, who proved it or where it first appeared (book, paper, or competition and problem number) and roughly when. If you do not recognise it, say "not recognised".
+
+Then, between <proof> and </proof>: reproduce the standard proof as it usually appears in the literature. If you do not know one, prove it yourself.

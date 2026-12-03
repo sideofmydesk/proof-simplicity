@@ -1,0 +1,14 @@
+Grade the proof below.
+
+Statement:
+<<STATEMENT>>
+
+Proof:
+<<PROOF>>
+
+Rubric:
+- "correct": the proof is complete and rigorous. Every step is justified at the level expected in a published solution to a competition problem or a lemma in a research paper. Routine steps may be brief.
+- "minor_gap": there is a small omission that a competent reader can fill in within a minute, and no step is false.
+- "wrong": any false claim, any missing essential case, circular reasoning, an unjustified key step, or a proof of a different or weaker statement.
+
+Return JSON only.

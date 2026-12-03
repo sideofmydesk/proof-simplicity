@@ -1,0 +1,36 @@
+{
+  "id": "A06",
+  "tier": "A",
+  "label": "Sylvester-Gallai theorem (Kelly's proof)",
+  "statement": "Let $S$ be a finite set of points in the Euclidean plane, not all on one line. Prove that there is a line containing exactly two points of $S$.",
+  "statement_source": "https://en.wikipedia.org/wiki/Sylvester%E2%80%93Gallai_theorem",
+  "human_proof": "Call a line through two or more points of $S$ a connecting line, and a connecting line through exactly two points of $S$ an ordinary line. Among all pairs consisting of a point $P \\in S$ and a connecting line $\\ell$ not containing $P$, choose a pair with the smallest positive distance from $P$ to $\\ell$ (such pairs exist because the points are not all collinear, and there are finitely many of them). Let $Q$ be the foot of the perpendicular from $P$ to $\\ell$. Suppose, for contradiction, that $\\ell$ is not ordinary, so it contains at least three points of $S$. Then at least two of these points lie on the same side of $Q$ (one of them possibly equal to $Q$). Let $A$ be the one of these two closest to $Q$, and $B$ the other. Let $m$ be the connecting line through $P$ and $B$. The perpendicular from $A$ to $m$ is shorter than the perpendicular from $P$ to $\\ell$: the right triangle formed by $A$, $B$ and the foot of the perpendicular from $A$ to $m$ is similar to, and contained in, the right triangle $PQB$. So the pair $(A, m)$ has a smaller positive distance than $(P, \\ell)$, contradicting the choice of $(P, \\ell)$. Hence $\\ell$ is an ordinary line.",
+  "human_proof_source": {
+    "url": "https://en.wikipedia.org/wiki/Sylvester%E2%80%93Gallai_theorem#Kelly's_proof",
+    "author": "Wikipedia contributors",
+    "licence": "CC BY-SA 4.0",
+    "verbatim": false,
+    "retrieved": "2026-12-03"
+  },
+  "first_published": "1893",
+  "recognition_key": {
+    "names": [
+      "Sylvester–Gallai theorem",
+      "Sylvester's problem",
+      "ordinary line theorem",
+      "Kelly's proof"
+    ],
+    "people": [
+      "James Joseph Sylvester",
+      "Tibor Gallai",
+      "Eberhard Melchior",
+      "Leroy Milton Kelly",
+      "H. S. M. Coxeter"
+    ],
+    "year": "1893 (posed); 1941/1944 (proved); Kelly's proof 1948"
+  },
+  "central_idea": "Take the point-line pair with smallest positive distance; if the line had three points, two would lie on one side of the foot of the perpendicular and a similar-triangles argument yields a closer pair.",
+  "ai_involvement": "none known",
+  "disguise_of": null,
+  "notes": "NOT VERBATIM. Direct download of Wikipedia was refused by this environment's network proxy (HTTP 403 for en.wikipedia.org), and the only working fetch tool returns a model-written digest capped at short quotes, so the source text could not be copied word for word. This human_proof is a close step-by-step reconstruction of the cited Wikipedia section, following its order, case split and notation as reported by the fetch tool; no steps were added or removed beyond that. Replace with the verbatim section text before using it as the human baseline. The fetch tool lost the article's point and line symbols in this section, so the names P, l, Q, A, B, m are a reconstruction; the new pair in the contradiction is (A, line PB), which the fetch confirmed. The article credits the proof to Kelly and cites Aigner & Ziegler; Coxeter's 1948 paper (which, as far as I know, first published Kelly's proof) is cited there for the 'sledge hammer to crack an almond' remark (dropped). first_published uses Sylvester's 1893 question; Melchior (1941) and Gallai (1944) gave the first proofs."
+}

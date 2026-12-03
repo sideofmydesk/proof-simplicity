@@ -1,0 +1,10 @@
+data/
+results/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.env
+.env*
+run.log
+nohup.out

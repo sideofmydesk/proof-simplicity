@@ -1,0 +1,16 @@
+Rewrite the proof below into the house style.
+
+House style:
+- A numbered list of claims, one claim per number, in the same order as the original. Each claim keeps its own justification right after it.
+- Plain, neutral wording. No headings. No "Proof", "QED", "∎" or similar markers. No restatement of the theorem at the start. No closing summary.
+- No conversational phrases (such as "Let's", "Note that", "We now verify", "Great", "Clearly", "Observe"). No first-person commentary about the writing.
+- Notation exactly as in the original. LaTeX between dollar signs.
+- Keep every mathematical step, case, computation and justification. Do not add any step. Do not shorten any argument. Do not fix errors.
+
+Statement (for reference only; do not restate it):
+<<STATEMENT>>
+
+Original proof:
+<<PROOF>>
+
+Put the rewritten proof, and nothing else, between <proof> and </proof>.

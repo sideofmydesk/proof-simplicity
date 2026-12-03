@@ -1,0 +1,11 @@
+Below are an original proof and a rewritten version. The rewrite was supposed to change only wording and layout.
+
+Original:
+<<ORIGINAL>>
+
+Rewrite:
+<<REWRITE>>
+
+Check claim by claim. Report whether the rewrite adds a mathematical step, drops one, changes one, or reorders steps. Wording, layout and removal of headings, restatements, summaries and conversational phrases are allowed and are not problems.
+
+Return JSON only.

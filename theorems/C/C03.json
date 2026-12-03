@@ -1,0 +1,37 @@
+{
+  "id": "C03",
+  "tier": "C",
+  "label": "36 consecutive integers reduce to zero under |a^2-b^2| (Shen-Wu 2026, Thm 1.1; Hickerson-Kleber open problem)",
+  "statement": "For integers $a,b$ define $\\mathcal{F}(a,b) = |a^2 - b^2|$. A *reduction step* on a finite multiset $\\mathcal{A}$ of integers removes two entries $a,b$ from $\\mathcal{A}$ and inserts $\\mathcal{F}(a,b)$; each step decreases the size of the multiset by one. We say that $\\mathcal{A}$ *reduces to zero* if, by repeating reduction steps until a single entry remains, the final entry can be $0$.\n\nProve that for every integer $n$, the set $\\{n, n+1, \\dots, n+35\\}$ of $36$ consecutive integers reduces to zero.",
+  "statement_source": "https://arxiv.org/abs/2609.00098",
+  "human_proof": "[Not included in the public copy: the source text is all rights reserved or not licensed for redistribution. See human_proof_source.url.]",
+  "human_proof_source": {
+    "url": "https://arxiv.org/abs/2609.00098",
+    "author": "Zhao Shen and Youran Wu",
+    "licence": "arXiv non-exclusive",
+    "verbatim": false,
+    "retrieved": "2026-12-03",
+    "published_here": false
+  },
+  "first_published": "2026-08-31",
+  "recognition_key": {
+    "names": [
+      "Reducing Every Set of 36 Consecutive Integers to Zero by Differences of Squares",
+      "arXiv:2609.00098",
+      "Theorem 1.1",
+      "Hickerson-Kleber Open Problem 1",
+      "Reducing a set by subtracting squares"
+    ],
+    "people": [
+      "Zhao Shen",
+      "Youran Wu",
+      "Dean Hickerson",
+      "Michael Kleber"
+    ],
+    "year": "2026"
+  },
+  "central_idea": "Split the 36 offsets into five blocks (two translates of a 6-element pattern and three 8-element blocks) each of which pairs up into two sub-reductions with identical outputs, so every block collapses to 0.",
+  "ai_involvement": "none known",
+  "disguise_of": null,
+  "notes": "Theorem 1.1 of arXiv:2609.00098v1 (single version, submitted 31 Aug 2026; licence shown on the abstract page is the arXiv non-exclusive distribution licence, so internal research use only). The human_proof is Lemma 3.1 with its proof (an explicit identity, included inline so the proof is self-contained) followed by the proof of Theorem 1.1; it uses nothing else from the paper (Lemmas 2.1, 2.2 and Corollary 1.2 are for the classification, not for Theorem 1.1). Statement definitions taken from the paper's Section 1. The problem was posed as an open problem by Hickerson and Kleber (J. Integer Sequences 2 (1999), Open Problem 1), so the question itself predates the model cutoff but the solution is from Aug 2026. Transcribed by hand into LaTeX from the arXiv PDF rendering (verbatim=false); every displayed identity and the partition were re-checked numerically for n in [-60,60] after transcription. AI check: the paper (3 pages) contains no mention of AI, GPT, ChatGPT, Claude, Gemini, LLM, language model, AlphaProof or Aristotle, and has no acknowledgements section. Caveat: the proof is a verification of an explicit, hard-to-find certificate; it is short but finding it may require search."
+}

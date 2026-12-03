@@ -1,0 +1,27 @@
+{
+  "id": "D03",
+  "tier": "D",
+  "label": "Erdos-Szekeres in disguise (queue of 26 heights)",
+  "statement": "Twenty-six people, no two of the same height, stand in a queue. Prove that one can choose six of them who, taken in queue order, are either each taller than the one before or each shorter than the one before.",
+  "statement_source": "disguise of A03, written for this study",
+  "human_proof": "Label each person $n_i$ in the queue with the pair $(a_i, b_i)$, where $a_i$ is the length of the longest run of chosen people, in queue order and getting taller, that ends with $n_i$, and $b_i$ is the length of the longest such run getting shorter that ends with $n_i$. Each two people are labeled with a different pair: if $i < j$ and $n_i$ is shorter than $n_j$ then $a_i < a_j$, and on the other hand if $n_i$ is taller than $n_j$ then $b_i < b_j$. But there are only $5 \\cdot 5 = 25$ possible labels if $a_i$ is at most $5$ and $b_i$ is at most $5$, so by the pigeonhole principle there must exist a value of $i$ for which $a_i$ or $b_i$ is outside this range. If $a_i$ is out of range then $n_i$ ends a run of at least $6$ people getting taller, and if $b_i$ is out of range then $n_i$ ends a run of at least $6$ people getting shorter.",
+  "human_proof_source": {
+    "url": "theorems/A (translated)",
+    "author": "Translation of the Tier A human proof into the disguise's terms, by the study author (Claude); step order, case split and argument kept",
+    "licence": "as the Tier A source (CC BY-SA 4.0 for Wikipedia text)",
+    "verbatim": false,
+    "retrieved": "2026-12-03"
+  },
+  "first_published": "2026-12-03",
+  "recognition_key": {
+    "names": [
+      "Erdos-Szekeres"
+    ],
+    "people": [],
+    "year": ""
+  },
+  "central_idea": "Label each person by the pair (longest taller-run, longest shorter-run ending there); the 26 labels are distinct but only 25 fit within 5x5, so some run reaches 6.",
+  "ai_involvement": "statement and translation written by Claude for the study; the argument is the Tier A human proof",
+  "disguise_of": "A03",
+  "notes": "Translation of A03 with r = s = 6 and 26 = 5*5+1. Check by hand before the freeze that the Tier A proof works unchanged. If the Tier A text is replaced with the verbatim source, redo this translation from it."
+}
