@@ -49,7 +49,17 @@ As a second wall, give the API key its own Console workspace whose spend limit e
 
 ## 1. Put the folder on the server
 
-From the computer where you have the folder (or its `.tar.gz`):
+The study lives in the private repo `sideofmydesk/proof-simplicity`. On the server, as the
+workspace owner, with GitHub access set up for that account (`gh auth login`, or an SSH key
+added to GitHub):
+
+```bash
+cd /srv/workspaces
+git clone https://github.com/sideofmydesk/proof-simplicity.git    # or git@github.com:sideofmydesk/proof-simplicity.git
+cd proof-simplicity
+```
+
+Or, from a computer that has the `.tar.gz`:
 
 ```bash
 scp proof-simplicity.tar.gz claude-dev:/srv/workspaces/
