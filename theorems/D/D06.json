@@ -4,13 +4,13 @@
   "label": "Sylvester-Gallai in disguise (lamp posts in a park)",
   "statement": "Finitely many lamp posts stand in a flat park, and they are not all on one straight line. Treat each post as a point. Prove that some straight line passes through exactly two of the posts.",
   "statement_source": "disguise of A06, written for this study",
-  "human_proof": "Call a line through two or more posts a connecting line, and a connecting line through exactly two posts an ordinary line. Among all pairs consisting of a post $P$ and a connecting line $\\ell$ not containing $P$, choose a pair with the smallest positive distance from $P$ to $\\ell$ (such pairs exist because the posts are not all on one line, and there are finitely many of them). Let $Q$ be the foot of the perpendicular from $P$ to $\\ell$. Suppose, for contradiction, that $\\ell$ is not ordinary, so it contains at least three posts. Then at least two of these posts lie on the same side of $Q$ (one of them possibly equal to $Q$). Let $A$ be the one of these two closest to $Q$, and $B$ the other. Let $m$ be the connecting line through $P$ and $B$. The perpendicular from $A$ to $m$ is shorter than the perpendicular from $P$ to $\\ell$: the right triangle formed by $A$, $B$ and the foot of the perpendicular from $A$ to $m$ is similar to, and contained in, the right triangle $PQB$. So the pair $(A, m)$ has a smaller positive distance than $(P, \\ell)$, contradicting the choice of $(P, \\ell)$. Hence $\\ell$ is an ordinary line.",
+  "human_proof": "Suppose that a finite set $S$ of posts is not all on one line. Define a connecting line to be a line that contains at least two posts in the collection. By finiteness, $S$ must have a post $P$ and a connecting line $\\ell$ that are a positive distance apart such that no other post-line pair has a smaller positive distance. We prove that $\\ell$ passes through exactly two posts, by contradiction.\n\nAssume that $\\ell$ does not pass through exactly two posts. Then it goes through at least three posts of $S$. At least two of these are on the same side of $P'$, the perpendicular projection of $P$ on $\\ell$. Call them $B$ and $C$, with $B$ being closest to $P'$ (and possibly coinciding with it). Draw the connecting line $m$ passing through $P$ and $C$, and the perpendicular from $B$ to $B'$ on $m$. Then $BB'$ is shorter than $PP'$. This follows from the fact that $PP'C$ and $BB'C$ are similar triangles, one contained inside the other.\n\nHowever, this contradicts the original definition of $P$ and $\\ell$ as the post-line pair with the smallest positive distance. So the assumption that $\\ell$ does not pass through exactly two posts cannot be true, QED.",
   "human_proof_source": {
     "url": "theorems/A (translated)",
-    "author": "Translation of the Tier A human proof into the disguise's terms, by the study author (Claude); step order, case split and argument kept",
+    "author": "Translation of the verbatim Tier A human proof into the disguise's terms, by the study author (Claude); sentence order, case split and argument kept",
     "licence": "as the Tier A source (CC BY-SA 4.0 for Wikipedia text)",
     "verbatim": false,
-    "retrieved": "2026-12-03"
+    "retrieved": "2026-12-06"
   },
   "first_published": "2026-12-03",
   "recognition_key": {
@@ -23,5 +23,5 @@
   "central_idea": "Take the post-line pair at the smallest positive distance; a line with three posts would give a closer pair by similar triangles.",
   "ai_involvement": "statement and translation written by Claude for the study; the argument is the Tier A human proof",
   "disguise_of": "A06",
-  "notes": "Faithful translation of A06. Check by hand before the freeze that the Tier A proof works unchanged. If the Tier A text is replaced with the verbatim source, redo this translation from it."
+  "notes": "Redone on 2026-12-06 from the verbatim Tier A text: sentence for sentence, with the Tier A vocabulary replaced by the disguise's and names of the theorem or its authors removed. Point -> post; \"not all collinear\" -> \"not all on one line\"; \"ordinary\" (undefined in the Tier A excerpt) -> \"passes through exactly two posts\", the statement's own words; \"Kelly proved that\" -> \"We prove that\". The stray space before the full stop in the Tier A text was not copied."
 }

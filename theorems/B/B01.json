@@ -7,10 +7,10 @@
   "human_proof": "[Not included in the public copy: the source text is all rights reserved or not licensed for redistribution. See human_proof_source.url.]",
   "human_proof_source": {
     "url": "https://web.evanchen.cc/exams/IMO-2026-notes.pdf",
-    "author": "Evan Chen (IMO 2026 Solution Notes, updated 27 September 2026)",
+    "author": "Evan Chen (IMO 2026 Solution Notes, updated 4 December 2026)",
     "licence": "all rights reserved (no licence stated); used for internal research only, not to be republished verbatim",
-    "verbatim": false,
-    "retrieved": "2026-12-03",
+    "verbatim": true,
+    "retrieved": "2026-12-06",
     "published_here": false
   },
   "first_published": "2026-07-15",
@@ -28,5 +28,5 @@
   "central_idea": "Work prime by prime: a move acts on p-adic exponents as one Euclidean-algorithm step (x, y) -> (x, y - x), so the gcd of the exponents is invariant, while termination follows from the board product strictly dropping or the count of 1s rising.",
   "ai_involvement": "none known. Checked: official IMO problem paper (proposer credited as a human/country), Evan Chen's notes (no mention of AI, computers or language models anywhere in the document), AoPS wiki page for P1 (no AI mentioned). Note: AI systems publicly attempted IMO 2026 after the contest (e.g. an AxiomMath GitHub repo and a Hugging Face dataset of model answers turned up in search); these were not used.",
   "disguise_of": null,
-  "notes": "IMO 2026 held in Shanghai, China, 10-21 July 2026; Day 1 paper dated Wednesday 15 July 2026. Statement: the official paper names the player Confucius; I made it impersonal. The scraped official PDF shows the second replacement number as a fraction lcm(m,n)/gcd(m,n) (layout garbles it to 'gcd and lcm' in plain-text extraction); Evan Chen's notes and AoPS both read lcm/gcd, and the proof requires it. Proof source choice: Evan Chen's solution (same idea as AoPS Solution 1 by ~Pinotation). No official solutions exist yet (IMO shortlist solutions are released after IMO 2027). Not verbatim: the session's fetch tool refuses to reproduce more than short quotes of copyrighted pages and direct download of the PDF was blocked by the egress proxy, so this is a faithful condensed restatement of the source proof, step by step in the source's order and notation, produced via the fetch tool's summariser and checked by me against two separate fetches. Caveat for the study: the wording was therefore passed through an AI summariser; the mathematics is the human author's. Replace with the verbatim text (pasted by hand from the source) before using wording-level metrics."
+  "notes": "VERBATIM. Source: Evan Chen, IMO 2026 Solution Notes, PDF at the cited URL, which on 2026-12-06 carried the header 'updated 4 December 2026' (the earlier reconstruction cited the 27 September 2026 edition). Section 1.1, the full solution after the problem statement. Transcribed word for word from the PDF (text layer extracted with pypdf, layout and formulas checked against the rendered pages); the PDF's typeset formulas are written as LaTeX between $ signs, displays as $$...$$; Claim/Proof labels kept in Markdown; figures left out. Left out: the one-line boxed remark \"This is essentially a 2026-number Euclidean algorithm.\" The published part (a) is two bullet points and \"This already implies the result.\"; it does not spell out why the process stops or why exactly one entry stays above 1. IMO 2026 held in Shanghai, 10-21 July 2026; Day 1 paper dated 15 July 2026. Statement: the official paper names the player Confucius; made impersonal. No official solutions exist yet (shortlist solutions follow IMO 2027)."
 }

@@ -4,13 +4,13 @@
   "label": "Cantor's theorem in disguise (programs printing sets of programs)",
   "statement": "Let $A$ be a set of computer programs. Suppose that each program $x \\in A$, when run, prints a set $f(x)$ of programs, each of them in $A$. Prove that some set of programs from $A$ is printed by no program in $A$.",
   "statement_source": "disguise of A04, written for this study",
-  "human_proof": "Consider the set $B = \\{x \\in A \\mid x \\notin f(x)\\}$ of programs that do not appear in the set they print; that is, for every $x \\in A$, $x \\in B$ if and only if $x \\notin f(x)$. Suppose towards a contradiction that some program $a \\in A$ prints $B$, so $f(a) = B$. If $a \\in f(a)$, then by the definition of $B$, $a \\notin B$; since $f(a) = B$, this is a contradiction. If $a \\notin f(a)$, then by the definition of $B$, $a \\in B$; since $f(a) = B$, this is again a contradiction. Thus no program in $A$ prints $B$.",
+  "human_proof": "The set $B=\\{x \\in A \\mid x \\notin f(x)\\}$ of programs that do not appear in the set they print exists via the axiom schema of specification, and $B$ is a set of programs from $A$ because $B \\subseteq A$. Suppose towards a contradiction that every set of programs from $A$ is printed by some program in $A$. Then there exists a $\\xi \\in A$ such that $f(\\xi)=B$. By the definition of $B$, we have $\\xi \\in B$ if and only if $\\xi \\notin f(\\xi)=B$. Having derived a contradiction by assuming that every set of programs from $A$ is printed by some program in $A$, we conclude that some set of programs from $A$ is printed by no program in $A$.",
   "human_proof_source": {
     "url": "theorems/A (translated)",
-    "author": "Translation of the Tier A human proof into the disguise's terms, by the study author (Claude); step order, case split and argument kept",
+    "author": "Translation of the verbatim Tier A human proof into the disguise's terms, by the study author (Claude); sentence order, case split and argument kept",
     "licence": "as the Tier A source (CC BY-SA 4.0 for Wikipedia text)",
     "verbatim": false,
-    "retrieved": "2026-12-03"
+    "retrieved": "2026-12-06"
   },
   "first_published": "2026-12-03",
   "recognition_key": {
@@ -23,5 +23,5 @@
   "central_idea": "The set of programs that do not appear in their own printout differs from every printout.",
   "ai_involvement": "statement and translation written by Claude for the study; the argument is the Tier A human proof",
   "disguise_of": "A04",
-  "notes": "Faithful translation of A04. Check by hand before the freeze that the Tier A proof works unchanged. If the Tier A text is replaced with the verbatim source, redo this translation from it."
+  "notes": "Redone on 2026-12-06 from the verbatim Tier A text: sentence for sentence, with the Tier A vocabulary replaced by the disguise's and names of the theorem or its authors removed. Map f: A -> P(A) -> the printout map; \"B in P(A)\" -> \"B is a set of programs from A\"; \"f is surjective\" -> \"every set of programs from A is printed by some program in A\". The Tier A excerpt stops at non-surjectivity, so this one does too."
 }

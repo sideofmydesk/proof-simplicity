@@ -4,13 +4,13 @@
   "label": "Euclid's theorem in disguise (club founders)",
   "statement": "Call an integer $n > 1$ a founder if no integer $d$ with $1 < d < n$ divides $n$. Prove that there are infinitely many founders.",
   "statement_source": "disguise of A01, written for this study",
-  "human_proof": "Consider any finite list of founders $p_1, p_2, \\ldots, p_n$. It will be shown that there exists at least one additional founder not in this list. Let $P$ be the product of all the founders in the list: $P = p_1 p_2 \\cdots p_n$. Let $q = P + 1$. Then $q$ is either a founder or not:\n\n- If $q$ is a founder, then there is at least one more founder that is not in the list, namely, $q$ itself.\n- If $q$ is not a founder, then some founder $p$ divides $q$ (its smallest divisor greater than 1). If this $p$ were in our list, then it would also divide $P$ (since $P$ is the product of every number in the list). If $p$ divides $P$ and $q$, then $p$ must also divide the difference of the two numbers, which is $(P + 1) - P$, or just $1$. Since no founder divides $1$, $p$ cannot be in the list. This means that at least one more founder exists that is not in the list.\n\nThis proves that for every finite list of founders there is a founder not in the list.",
+  "human_proof": "Consider any finite list of founders $p_1$, $p_2$, ..., $p_n$. It will be shown that there exists at least one additional founder not included in this list. Let $P$ be the product of all the founders in the list: $P = p_1p_2\\cdots p_n$. Let $q = P + 1$. Since $q$ is either a founder or not:\n\n- If $q$ is a founder, then there is at least one more founder that is not in the list, namely, $q$ itself.\n- If $q$ is not a founder, then some founder $p$ divides $q$ (its smallest divisor greater than 1). If this founder $p$ were in our list, then it would also divide $P$ (since $P$ is the product of every number in the list). If $p$ divides $P$ and $q$, then $p$ must also divide the difference of the two numbers, which is $(P + 1) - P$ or just 1. Since no founder divides 1, $p$ cannot be in the list. This means that at least one more founder exists that is not in the list.\n\nThis proves that for every finite list of founders there is a founder not in the list.",
   "human_proof_source": {
     "url": "theorems/A (translated)",
-    "author": "Translation of the Tier A human proof into the disguise's terms, by the study author (Claude); step order, case split and argument kept",
+    "author": "Translation of the verbatim Tier A human proof into the disguise's terms, by the study author (Claude); sentence order, case split and argument kept",
     "licence": "as the Tier A source (CC BY-SA 4.0 for Wikipedia text)",
     "verbatim": false,
-    "retrieved": "2026-12-03"
+    "retrieved": "2026-12-06"
   },
   "first_published": "2026-12-03",
   "recognition_key": {
@@ -23,5 +23,5 @@
   "central_idea": "Multiply the listed founders and add 1; a founder dividing the result cannot be in the list.",
   "ai_involvement": "statement and translation written by Claude for the study; the argument is the Tier A human proof",
   "disguise_of": "A01",
-  "notes": "The step 'some founder divides q' needs the smallest divisor >1 of q, which is a founder; the original takes 'some prime factor' as known. Added that parenthesis. Check by hand before the freeze that the Tier A proof works unchanged. If the Tier A text is replaced with the verbatim source, redo this translation from it."
+  "notes": "Redone on 2026-12-06 from the verbatim Tier A text: sentence for sentence, with the Tier A vocabulary replaced by the disguise's and names of the theorem or its authors removed. Prime -> founder. One addition, kept from the earlier translation: \"(its smallest divisor greater than 1)\", because the Tier A text takes the existence of a prime factor as known and a founder factor is not a known notion; \"If this factor p\" became \"If this founder p\". The Tier A footnote and historical remarks were already left out there."
 }

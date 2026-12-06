@@ -7,10 +7,10 @@
   "human_proof": "[Not included in the public copy: the source text is all rights reserved or not licensed for redistribution. See human_proof_source.url.]",
   "human_proof_source": {
     "url": "https://web.evanchen.cc/exams/IMO-2026-notes.pdf",
-    "author": "Evan Chen (IMO 2026 Solution Notes, updated 27 September 2026)",
+    "author": "Evan Chen (IMO 2026 Solution Notes, updated 4 December 2026)",
     "licence": "all rights reserved (no licence stated); used for internal research only, not to be republished verbatim",
-    "verbatim": false,
-    "retrieved": "2026-12-03",
+    "verbatim": true,
+    "retrieved": "2026-12-06",
     "published_here": false
   },
   "first_published": "2026-07-16",
@@ -28,5 +28,5 @@
   "central_idea": "Classify angles as multiples of theta or not: for theta = 180/n a right-triangle cut creates a multiple of theta and multiples can be peeled down by induction, while otherwise 'not a multiple of theta' is preserved because safe +/- unsafe is safe, so one of the two pieces always stays safe.",
   "ai_involvement": "none known. Checked: official IMO problem paper (proposer credited as a human/country), Evan Chen's notes (no mention of AI, computers or language models anywhere in the document), AoPS wiki page for P1 (no AI mentioned). Note: AI systems publicly attempted IMO 2026 after the contest (e.g. an AxiomMath GitHub repo and a Hugging Face dataset of model answers turned up in search); these were not used.",
   "disguise_of": null,
-  "notes": "Day 2 paper dated Thursday 16 July 2026. Statement: official names are Shan-Yu (triangle maker/discarder, 'B' here) and Mulan (cutter, 'A' here); renamed to drop the recognisable story; 'Prove your answer' added to make it a proof problem. Two small connective clarifications were added in parentheses ('and angle ADB = (n-k) theta', 'Here 180 degrees is safe') to make explicit where the source's steps use them; they are not new ideas. One summariser pass mislabelled who cuts along the altitude (it is A/Mulan, as in the other pass and as the rules require). Evan Chen gives only one solution for this problem. Not verbatim: the session's fetch tool refuses to reproduce more than short quotes of copyrighted pages and direct download of the PDF was blocked by the egress proxy, so this is a faithful condensed restatement of the source proof, step by step in the source's order and notation, produced via the fetch tool's summariser and checked by me against two separate fetches. Caveat for the study: the wording was therefore passed through an AI summariser; the mathematics is the human author's. Replace with the verbatim text (pasted by hand from the source) before using wording-level metrics."
+  "notes": "VERBATIM. Source: Evan Chen, IMO 2026 Solution Notes, PDF at the cited URL, which on 2026-12-06 carried the header 'updated 4 December 2026' (the earlier reconstruction cited the 27 September 2026 edition). Section 2.1, the full solution after the problem statement. Transcribed word for word from the PDF (text layer extracted with pypdf, layout and formulas checked against the rendered pages); the PDF's typeset formulas are written as LaTeX between $ signs, displays as $$...$$; Claim/Proof labels kept in Markdown; figures left out. Left out: three diagrams (the right triangle ABC with the cut AD, and two copies of triangle ABC cut along AD), and the decorative pilcrows before the two part headings. The solution names neither player (it says \"the game can be won\" and \"the second player\"), so the statement's renaming of Shan-Yu/Mulan to B/A does not touch it. Note that the statement calls the players A and B while the proof uses A and B as triangle vertices (as before). Day 2 paper dated 16 July 2026; 'Prove your answer' added to the statement. Evan Chen gives one solution for this problem."
 }

@@ -9,8 +9,8 @@
     "url": "https://arxiv.org/abs/2609.00098",
     "author": "Zhao Shen and Youran Wu",
     "licence": "arXiv non-exclusive",
-    "verbatim": false,
-    "retrieved": "2026-12-03",
+    "verbatim": true,
+    "retrieved": "2026-12-06",
     "published_here": false
   },
   "first_published": "2026-08-31",
@@ -33,5 +33,5 @@
   "central_idea": "Split the 36 offsets into five blocks (two translates of a 6-element pattern and three 8-element blocks) each of which pairs up into two sub-reductions with identical outputs, so every block collapses to 0.",
   "ai_involvement": "none known",
   "disguise_of": null,
-  "notes": "Theorem 1.1 of arXiv:2609.00098v1 (single version, submitted 31 Aug 2026; licence shown on the abstract page is the arXiv non-exclusive distribution licence, so internal research use only). The human_proof is Lemma 3.1 with its proof (an explicit identity, included inline so the proof is self-contained) followed by the proof of Theorem 1.1; it uses nothing else from the paper (Lemmas 2.1, 2.2 and Corollary 1.2 are for the classification, not for Theorem 1.1). Statement definitions taken from the paper's Section 1. The problem was posed as an open problem by Hickerson and Kleber (J. Integer Sequences 2 (1999), Open Problem 1), so the question itself predates the model cutoff but the solution is from Aug 2026. Transcribed by hand into LaTeX from the arXiv PDF rendering (verbatim=false); every displayed identity and the partition were re-checked numerically for n in [-60,60] after transcription. AI check: the paper (3 pages) contains no mention of AI, GPT, ChatGPT, Claude, Gemini, LLM, language model, AlphaProof or Aristotle, and has no acknowledgements section. Caveat: the proof is a verification of an explicit, hard-to-find certificate; it is short but finding it may require search."
+  "notes": "VERBATIM: Section 3 of arXiv:2609.00098v1 (only version, submitted 31 Aug 2026; arXiv non-exclusive licence, internal research use only): its opening sentence, Lemma 3.1 with its proof and the proof of Theorem 1.1, from the arXiv source fetched 2026-12-06. Copied from the arXiv LaTeX source (e-print), so formulas are the authors' own LaTeX; only mechanical changes: the paper's private macros expanded to standard LaTeX (e.g. \\cF -> \\mathcal{F}), \\[...\\] and equation environments written as $$...$$ (align* as aligned), \\ref/\\cref replaced by the numbers they print, theorem environments written as bold labels, \\qedhere/\\eqno dropped, \\coloneq written :=. Nothing else from the paper is used (Lemmas 2.1, 2.2 and Corollary 1.2 concern the classification). The problem was posed by Hickerson and Kleber (J. Integer Sequences 2 (1999), Open Problem 1); the solution is from Aug 2026. The displayed identities and the partition were checked numerically for n in [-60, 60] in the earlier review. AI check (from the earlier review, unchanged): the paper (3 pages) has no mention of AI, GPT, Claude, Gemini, LLM, AlphaProof or Aristotle, and no acknowledgements. Caveat: the proof verifies an explicit, hard-to-find certificate."
 }

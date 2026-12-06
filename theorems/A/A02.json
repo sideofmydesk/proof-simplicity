@@ -4,13 +4,13 @@
   "label": "Redei's theorem (tournaments have Hamiltonian paths)",
   "statement": "A tournament is a directed graph in which every pair of distinct vertices is joined by exactly one directed edge. Prove that every finite tournament has a directed path that visits every vertex exactly once.",
   "statement_source": "https://en.wikipedia.org/wiki/Tournament_(graph_theory)",
-  "human_proof": "Induction on $n$: suppose that the statement holds for $n - 1$, and consider any tournament $T$ on $n$ vertices. Choose a vertex $v_0$ of $T$ and consider a directed path $v_1, v_2, \\ldots, v_{n-1}$ in $T \\setminus \\{v_0\\}$, which exists by the induction hypothesis. Now let $i \\in \\{0, \\ldots, n-1\\}$ be maximal such that for every $j \\le i$ there is a directed edge from $v_j$ to $v_0$. Then $v_1, \\ldots, v_i, v_0, v_{i+1}, \\ldots, v_{n-1}$ is a directed path as desired. (Alternatively, let $i$ be minimal such that there is a directed edge from $v_0$ to $v_{i+1}$, taking $i = n - 1$ if there is none.) The base case $n = 1$ is trivial.",
+  "human_proof": "This is shown by induction on $n$: suppose that the statement holds for $n$, and consider any tournament $T$ on $n+1$ vertices. Choose a vertex $v_0$ of $T$ and consider a directed path $v_1,v_2,\\ldots,v_n$ in $T\\smallsetminus \\{v_0\\}$. There is some $i \\in \\{0,\\ldots,n\\}$ such that $(i=0 \\vee v_i \\rightarrow v_0) \\wedge (v_0 \\rightarrow v_{i+1} \\vee i=n)$. (One possibility is to let $i \\in \\{0,\\ldots,n\\}$ be maximal such that for every $j \\leq i, v_j \\rightarrow v_0$. Alternatively, let $i$ be minimal such that $\\forall j > i, v_0 \\rightarrow v_j$.)\n$$v_1,\\ldots,v_i,v_0,v_{i+1},\\ldots,v_n$$\nis a directed path as desired.",
   "human_proof_source": {
     "url": "https://en.wikipedia.org/wiki/Tournament_(graph_theory)#Paths_and_cycles",
     "author": "Wikipedia contributors",
     "licence": "CC BY-SA 4.0",
-    "verbatim": false,
-    "retrieved": "2026-12-03"
+    "verbatim": true,
+    "retrieved": "2026-12-06"
   },
   "first_published": "1934",
   "recognition_key": {
@@ -27,5 +27,5 @@
   "central_idea": "Remove one vertex, take a Hamiltonian path of the rest by induction, and insert the removed vertex just after the last initial run of path vertices that beat it.",
   "ai_involvement": "none known",
   "disguise_of": null,
-  "notes": "NOT VERBATIM. Direct download of Wikipedia was refused by this environment's network proxy (HTTP 403 for en.wikipedia.org), and the only working fetch tool returns a model-written digest capped at short quotes, so the source text could not be copied word for word. This human_proof is a close step-by-step reconstruction of the cited Wikipedia section, following its order, case split and notation as reported by the fetch tool; no steps were added or removed beyond that. Replace with the verbatim section text before using it as the human baseline. The fetch tool lost the article's symbols for this section, so the vertex names v_0, v_1, ... and the exact wording of the two index conditions are reconstructed; the article offers two alternative insertion rules (i maximal such that all earlier path vertices beat the removed vertex, or i minimal such that the removed vertex beats the next one). The article's note that the argument also gives an algorithm was dropped. Source cited by the article: Rédei, 'Ein kombinatorischer Satz', Acta Litteraria Szeged 7 (1934) 39-43."
+  "notes": "VERBATIM from the section \"Paths and cycles\", English Wikipedia revision 1372005031 (2026-08-29), fetched as wikitext through the MediaWiki API on 2026-12-06. Rendering of the wikitext: italic variables and <math>/{{math}}/{{mvar}} markup written as LaTeX between $ signs, display math as $$...$$, wiki links reduced to their text, footnote <ref>s, images and captions removed; no word changed. Excerpt: from \"This is shown by induction\" to \"is a directed path as desired.\" Left out: the preceding statement sentence (with the citation Rédei 1934) and everything after \"as desired\" (algorithmic remarks, feedback arc sets, Gallai–Hasse–Roy–Vitaver, Camion). The live text differs from the earlier reconstruction: it inducts from n to n+1, states the existence of a suitable i as a formula and gives two choices of i (the second: i minimal such that v_0 -> v_j for all j > i); it does not state the base case. The arrow u -> v means the edge goes from u to v; in \"for every j <= i, v_j -> v_0\" j runs from 1. Source cited by the article: Rédei, 'Ein kombinatorischer Satz', Acta Litteraria Szeged 7 (1934) 39-43."
 }

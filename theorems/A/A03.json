@@ -4,13 +4,13 @@
   "label": "Erdos-Szekeres theorem (monotone subsequences)",
   "statement": "Let $n \\ge 1$ be an integer. Prove that every sequence of $n^2 + 1$ distinct real numbers contains a subsequence of length $n + 1$ that is either strictly increasing or strictly decreasing.",
   "statement_source": "https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93Szekeres_theorem",
-  "human_proof": "Given a sequence of length $(r - 1)(s - 1) + 1$ of distinct numbers $n_i$, label each number $n_i$ in the sequence with the pair $(a_i, b_i)$, where $a_i$ is the length of the longest monotonically increasing subsequence ending with $n_i$ and $b_i$ is the length of the longest monotonically decreasing subsequence ending with $n_i$. Each two numbers in the sequence are labeled with a different pair: if $i < j$ and $n_i < n_j$ then $a_i < a_j$, and on the other hand if $n_i > n_j$ then $b_i < b_j$. But there are only $(r - 1)(s - 1)$ possible labels if $a_i$ is at most $r - 1$ and $b_i$ is at most $s - 1$, so by the pigeonhole principle there must exist a value of $i$ for which $a_i$ or $b_i$ is outside this range. If $a_i$ is out of range then $n_i$ is part of an increasing sequence of length at least $r$, and if $b_i$ is out of range then $n_i$ is part of a decreasing sequence of length at least $s$.",
+  "human_proof": "Given a sequence of length $(r - 1)(s - 1) + 1$, label each number $n_i$ in the sequence with the pair $(a_i, b_i)$, where $a_i$ is the length of the longest monotonically increasing subsequence ending with $n_i$ and $b_i$ is the length of the longest monotonically decreasing subsequence ending with $n_i$. Each two numbers in the sequence are labeled with a different pair: if $i < j$ and $n_i < n_j$ then $a_i < a_j$, and on the other hand if $n_i > n_j$ then $b_i < b_j$. But there are only $(r - 1)(s - 1)$ possible labels if $a_i$ is at most $r - 1$ and $b_i$ is at most $s - 1$, so by the pigeonhole principle there must exist a value of $i$ for which $a_i$ or $b_i$ is outside this range. If $a_i$ is out of range then $n_i$ is part of an increasing sequence of length at least $r$, and if $b_i$ is out of range then $n_i$ is part of a decreasing sequence of length at least $s$.",
   "human_proof_source": {
     "url": "https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93Szekeres_theorem#Proofs",
     "author": "Wikipedia contributors",
     "licence": "CC BY-SA 4.0",
-    "verbatim": false,
-    "retrieved": "2026-12-03"
+    "verbatim": true,
+    "retrieved": "2026-12-06"
   },
   "first_published": "1935",
   "recognition_key": {
@@ -29,5 +29,5 @@
   "central_idea": "Label each term by the pair (longest increasing, longest decreasing subsequence ending there); these pairs are all distinct, so by pigeonhole some coordinate must exceed n.",
   "ai_involvement": "none known",
   "disguise_of": null,
-  "notes": "NOT VERBATIM. Direct download of Wikipedia was refused by this environment's network proxy (HTTP 403 for en.wikipedia.org), and the only working fetch tool returns a model-written digest capped at short quotes, so the source text could not be copied word for word. This human_proof is a close step-by-step reconstruction of the cited Wikipedia section, following its order, case split and notation as reported by the fetch tool; no steps were added or removed beyond that. Replace with the verbatim section text before using it as the human baseline. The source proves the general form (length (r-1)(s-1)+1 gives increasing length r or decreasing length s); the statement here is the case r = s = n + 1, and the proof was left in the source's r, s notation rather than rewritten. The source labels by subsequences ENDING at each term (not starting). Wikipedia credits this pigeonhole proof to Seidenberg (1959), following Steele (1995)."
+  "notes": "VERBATIM: the first paragraph of the subsection \"Pigeonhole principle\" (under \"Proofs\"), English Wikipedia revision 1383128960 (2026-11-01), fetched as wikitext through the MediaWiki API on 2026-12-06. Rendering of the wikitext: italic variables and <math>/{{math}}/{{mvar}} markup written as LaTeX between $ signs, display math as $$...$$, wiki links reduced to their text, footnote <ref>s, images and captions removed; no word changed. Left out: the paragraph after it, crediting the proof to Seidenberg (1959) via Steele (1995). The source proves the general form (length (r-1)(s-1)+1 gives an increasing subsequence of length r or a decreasing one of length s); the statement here is the case r = s = n + 1, and the proof keeps the source's r, s. The source does not say the numbers are distinct (the statement does). It labels by subsequences ENDING at each term."
 }
