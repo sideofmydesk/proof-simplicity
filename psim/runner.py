@@ -28,6 +28,9 @@ class Plan:
     def total(self) -> float:
         return sum(r[3] for r in self.rows)
 
+    def total_for(self, models: tuple[str, ...]) -> float:
+        return sum(r[3] for r in self.rows if r[1] in models)
+
 
 # -- planning --------------------------------------------------------------
 
@@ -67,7 +70,13 @@ def potential_counts(ctx: Context) -> dict[tuple[str, str], int]:
             for arm in arms:
                 forms = 2 if arm in cfg.judging["trimmed_form_arms"] else 1
                 add("judge", j, down(T * s) * forms * int(cfg.judging.get("orders_per_judge", 2)))
-    for grader in P.graders_for(ctx, P.HUMAN):
+        for j in cfg.second_panel:  # observer grades on every proof; both orders on every comparison
+            for k, n in by_cfg.items():
+                add(k, j, n * len(first_arms) * s + (down(n * s) if "V" in arms else 0))
+            for arm in arms:
+                forms = 2 if arm in cfg.judging["trimmed_form_arms"] else 1
+                add("judge", j, down(T * s) * forms * 2)
+    for grader in list(P.graders_for(ctx, P.HUMAN)) + list(cfg.second_panel):
         for k, n in by_cfg.items():
             add(k, grader, n)
     add("probe_grade", st("probe_grade"), T * len(gens))
@@ -76,7 +85,7 @@ def potential_counts(ctx: Context) -> dict[tuple[str, str], int]:
     add("fidelity", st("fidelity"), n_ai + T)
     add("extract", st("extract"), n_ai + T)
     add("same_idea", st("same_idea"), n_ai)
-    for j in cfg.judging["panel"]:
+    for j in tuple(cfg.judging["panel"]) + cfg.second_panel:
         add("calibrate", j, n_cal * 2)
     per_judge = 2 * int(cfg.judging["blindtest_pairs"]) // max(1, len(cfg.judging["panel"]))
     for j in cfg.judging["panel"]:
@@ -211,12 +220,20 @@ class Runner:
     def _expected(self, cid: str) -> float:
         return float(self.ctx.store.db.execute("SELECT est_expected FROM requests WHERE custom_id=?", (cid,)).fetchone()[0])
 
+    # Bedrock requests are sent one by one inside submit(), so a crash mid-chunk can lose the record of
+    # what was billed; smaller chunks keep that window small.
+    BEDROCK_CHUNK = 50
+
     def _fit_chunk(self, pending: list) -> list:
-        """Largest prefix whose worst case stays under the hard cap."""
+        """Largest prefix of one provider's requests whose worst case stays under that provider's hard cap."""
         cfg, store = self.ctx.cfg, self.ctx.store
-        room = cfg.hard_cap_usd - store.spent() - store.in_flight()[0]
+        provider = cfg.provider(pending[0].model)
+        models = cfg.models_of(provider)
+        cap = cfg.caps(provider)[1]
+        room = cap - store.spent(models) - store.in_flight(models)[0]
+        limit = cfg.chunk_max_requests if provider == "anthropic" else min(cfg.chunk_max_requests, self.BEDROCK_CHUNK)
         chunk, used = [], 0.0
-        for r in pending[: cfg.chunk_max_requests]:
+        for r in [r for r in pending if cfg.provider(r.model) == provider][:limit]:
             w = self._worst(r.custom_id)
             if used + w > room:
                 break
@@ -224,21 +241,26 @@ class Runner:
             used += w
         if not chunk:
             raise BudgetStop(
-                f"hard cap ${cfg.hard_cap_usd:.2f}: spent ${store.spent():.2f}; even one more request could pass the cap")
+                f"{provider} hard cap ${cap:.2f}: spent ${store.spent(models):.2f}; even one more request could pass the cap")
         return chunk
 
     def _guard_plan(self, name: str) -> None:
+        """Each provider's bill is checked against its own plan budget (Anthropic: the Console credit)."""
         cfg, store = self.ctx.cfg, self.ctx.store
         if cfg.allow_over_plan:
             return
-        projected = store.spent() + store.in_flight()[1] + plan(self.ctx).total
-        if projected > cfg.plan_usd:
-            p = plan(self.ctx)
-            worst_rows = sorted(p.rows, key=lambda r: -r[3])[:5]
-            detail = "; ".join(f"{s}/{m} ${v:.2f}" for s, m, _, v in worst_rows)
-            raise BudgetStop(
-                f"before stage {name}: projected total ${projected:.2f} is over the plan budget ${cfg.plan_usd:.2f} "
-                f"(spent ${store.spent():.2f}). Largest remaining: {detail}. See README, 'If the budget guard stops the run'.")
+        p = plan(self.ctx)
+        for provider in sorted({m.provider for m in cfg.models.values()}):
+            models = cfg.models_of(provider)
+            budget = cfg.caps(provider)[0]
+            projected = store.spent(models) + store.in_flight(models)[1] + p.total_for(models)
+            if projected > budget:
+                worst_rows = sorted((r for r in p.rows if r[1] in models), key=lambda r: -r[3])[:5]
+                detail = "; ".join(f"{s}/{m} ${v:.2f}" for s, m, _, v in worst_rows)
+                raise BudgetStop(
+                    f"before stage {name}: projected {provider} total ${projected:.2f} is over its plan budget "
+                    f"${budget:.2f} (spent ${store.spent(models):.2f}). Largest remaining: {detail}. "
+                    "See README, 'If the budget guard stops the run'.")
 
     def _check_date(self) -> None:
         if dt.date.today() > self.ctx.cfg.credit_expires:
@@ -246,7 +268,12 @@ class Runner:
 
 
 def status(ctx: Context) -> str:
-    lines = [f"spent ${ctx.store.spent():.2f} of plan ${ctx.cfg.plan_usd:.2f} (hard cap ${ctx.cfg.hard_cap_usd:.2f})"]
+    cfg = ctx.cfg
+    lines = []
+    for provider in sorted({m.provider for m in cfg.models.values()}):
+        models = cfg.models_of(provider)
+        plan_, cap = cfg.caps(provider)
+        lines.append(f"{provider}: spent ${ctx.store.spent(models):.2f} of plan ${plan_:.2f} (hard cap ${cap:.2f})")
     q = ctx.store.db.execute("SELECT stage, status, COUNT(*) n, COALESCE(SUM(cost),0) c FROM requests GROUP BY stage, status ORDER BY stage")
     for r in q:
         lines.append(f"  {r['stage']:<17} {r['status']:<10} {r['n']:>5}  ${r['c']:.2f}")
@@ -254,7 +281,7 @@ def status(ctx: Context) -> str:
         lines.append(f"  open batch {b['batch_id']} ({b['stage']}, {b['n_requests']} requests)")
     p = plan(ctx)
     lines.append(f"projected remaining ${p.total:.2f}; projected total ${ctx.store.spent() + p.total:.2f}")
-    for k in ("judges_ok", "calibration_misses", "blindtest_rates", "blinding_failed"):
+    for k in ("judges_ok", "second_judges_ok", "calibration_misses", "blindtest_rates", "blinding_failed"):
         v = ctx.store.kv_get(k)
         if v is not None:
             lines.append(f"  {k}: {v}")

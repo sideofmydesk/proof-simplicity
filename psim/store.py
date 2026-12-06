@@ -158,12 +158,17 @@ class Store:
         self.db.commit()
 
     # -- money ----------------------------------------------------------
-    def spent(self) -> float:
-        return float(self.db.execute("SELECT COALESCE(SUM(cost),0) FROM requests").fetchone()[0])
+    def spent(self, models: Iterable[str] | None = None) -> float:
+        """Money spent, on every model or only on the given model keys (one provider's bill)."""
+        where, args = _models_clause(models)
+        return float(self.db.execute(f"SELECT COALESCE(SUM(cost),0) FROM requests WHERE 1=1{where}", args).fetchone()[0])
 
-    def in_flight(self) -> tuple[float, float]:
+    def in_flight(self, models: Iterable[str] | None = None) -> tuple[float, float]:
+        """(worst case, expected) USD of requests sent and not yet back."""
+        where, args = _models_clause(models)
         r = self.db.execute(
-            "SELECT COALESCE(SUM(est_worst),0), COALESCE(SUM(est_expected),0) FROM batches WHERE status='in_progress'"
+            "SELECT COALESCE(SUM(est_worst),0), COALESCE(SUM(est_expected),0) FROM requests "
+            f"WHERE status='submitted'{where}", args
         ).fetchone()
         return float(r[0]), float(r[1])
 
@@ -201,3 +206,12 @@ class Store:
             input_tokens=r["input_tokens"], output_tokens=r["output_tokens"],
             thinking_tokens=r["thinking_tokens"], cost=r["cost"],
         )
+
+
+def _models_clause(models: Iterable[str] | None) -> tuple[str, list[str]]:
+    if models is None:
+        return "", []
+    keys = list(models)
+    if not keys:
+        return " AND 0", []
+    return f" AND model IN ({','.join('?' * len(keys))})", keys

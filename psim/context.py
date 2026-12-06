@@ -57,7 +57,7 @@ class Context:
             output_config["format"] = {"type": "json_schema", "schema": schema}
         params: dict[str, Any] = {
             "model": self.cfg.model(model).id,
-            "max_tokens": sc.max_tokens,
+            "max_tokens": max(sc.max_tokens, self.cfg.model(model).min_max_tokens),
             "messages": [{"role": "user", "content": user}],
             "output_config": output_config,
         }
@@ -76,13 +76,15 @@ class Context:
         text = (spec.params.get("system") or "") + "".join(m["content"] for m in spec.params["messages"])
         tin = pricing.est_tokens(text)
         # Worst case: every output token the request may use, and input half again over the estimate.
-        worst = pricing.usd(self.cfg, spec.model, int(tin * 1.5), sc.max_tokens)
+        worst = pricing.usd(self.cfg, spec.model, int(tin * 1.5), int(spec.params["max_tokens"]))
         expected = pricing.usd(self.cfg, spec.model, tin, self.expected_out(sc.name, spec.model))
         return worst, expected
 
     def expected_out(self, stage: str, model: str) -> int:
         n, avg = self.store.observed_output(stage, model)
-        return int(avg) if n >= 3 else self.cfg.stage(stage).est_out
+        if n >= 3:
+            return int(avg)
+        return int(self.cfg.stage(stage).est_out * self.cfg.model(model).est_out_scale)
 
 
 def _load_calibration(root: Path, theorems: list[Theorem]) -> list[dict[str, str]]:

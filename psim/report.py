@@ -39,6 +39,7 @@ def write(ctx: Context) -> Results:
     out.mkdir(parents=True, exist_ok=True)
     _csv(out / "proofs.csv", res.proofs)
     _csv(out / "comparisons.csv", res.comparisons)
+    _csv(out / "comparisons_second_panel.csv", res.second_comparisons)
     _csv(out / "labels.csv", res.probe_detail)
     _review_queue(ctx, res, out)
     (out / "hypotheses.json").write_text(json.dumps(res.hypotheses, indent=2, default=str), encoding="utf-8")
@@ -83,7 +84,8 @@ def _review_queue(ctx: Context, res: Results, out: Path) -> None:
     """Proofs whose two graders disagreed. Ian (or a math reader) fills human_review_decisions.csv."""
     grades: dict[str, list[str]] = {}
     for r in ctx.store.rows("grade", "succeeded"):
-        grades.setdefault(r.meta["proof"], []).append(f"{r.meta['grader']}: {(r.parsed or {}).get('verdict')}")
+        who = r.meta["grader"] + (" (observer)" if r.meta.get("observer") else "")
+        grades.setdefault(r.meta["proof"], []).append(f"{who}: {(r.parsed or {}).get('verdict')}")
     texts = {p.key: p.text for p in P.ai_proofs(ctx) + P.human_proofs(ctx)}
     rows = [{"proof_key": k, "grades": "; ".join(grades.get(k, [])), "theorem": k.split("-")[2],
              "proof_text": texts.get(k, "")} for k in res.extra.get("disputed", [])]

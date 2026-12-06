@@ -17,6 +17,9 @@ hard_cap_usd = 120.60           # never submit a batch whose worst case could pa
 credit_expires = "2026-12-11"   # warn when running after this date
 allow_over_plan = false         # true = only the hard cap applies
 assume_gate_pass_rate = 1.0     # planning only: share of proofs assumed to pass the correctness gate until grading finishes (1.0 = worst case)
+# Amazon Bedrock bills the Side Of My Desk™ AWS account, not the Anthropic credit, so it has its own limits.
+bedrock_plan_usd = 30.0         # plan stop for the second-panel judge (Ergo); the plan projects about $21 (judging $11, observer grading $10)
+bedrock_hard_cap_usd = 40.0     # never send a Bedrock request whose worst case could pass this
 
 [api]
 batch_discount = 0.5            # Message Batches API price factor
@@ -42,6 +45,19 @@ usd_out = 10.0
 id = "claude-haiku-5-5"
 usd_in = 0.10
 usd_out = 0.50
+
+# Second-panel judge: not a Claude model, so it controls for Claude judges favouring Claude-written
+# proofs. Amazon Ergo 1.0 on Bedrock through its US cross-region inference profile. AWS list price.
+[models.ergo]
+id = "us.amazon.ergo-1.0"
+provider = "bedrock"
+region = "us-east-1"
+usd_in = 1.10
+usd_out = 3.30
+price_factor = 1.0              # on-demand Converse calls: no batch discount
+min_max_tokens = 16000          # a reasoning model: with a small max_tokens it can return nothing
+est_out_scale = 3.0             # planning only: expect about three times a Claude judge's output
+structured_output = false       # true = also send the schema as outputConfig (only if Ergo accepts it)
 
 # Per-stage settings. model = which model runs the stage ("panel" = the judge
 # panel below, never the proof's own generator). est_in / est_out are the
@@ -147,6 +163,8 @@ est_out = 1500
 
 [judging]
 panel = ["fable", "opus", "sonnet"]   # judges; a proof is never judged by its generator
+second_panel = ["ergo"]               # non-Claude judges: every comparison in both orders, plus an observer grade
+                                      # of every proof; reported beside the Claude panel, never mixed into it ([] = off)
 judges_per_item = 2
 grader_order = ["opus", "sonnet", "fable"]  # graders are the first two of these that did not write the proof (human proofs: opus + sonnet)
 easy_grade_tiers = ["A", "D"]         # graded with [stages.grade_easy]; tiers B and C use [stages.grade]
@@ -166,3 +184,5 @@ completion_split = 0.5          # share of the human proof shown in the completi
 h1_median_ratio = 1.5           # H1 holds if median length ratio > this ...
 h1_human_win_rate = 0.60        # ... and the human proof wins more than this share on unseen pairs
 bootstrap = 5000
+family_bias_gap = 0.10          # H5: second panel's human-win rate above the Claude panel's by more than this ...
+                                # ... with the 95% CI of the paired difference above 0 flags family bias

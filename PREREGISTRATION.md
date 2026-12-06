@@ -28,6 +28,15 @@ away what the model may simply remember?
   and a judge asked "which proof did the AI write?" identifies it in more than 65% of raw
   pairs.
 
+- **H5 (family bias).** Every judge on the main panel is a Claude model, and every AI proof
+  was written by a Claude model, so the panel may favour the AI side for reasons other than
+  clarity. A second judge from another lab, Amazon Ergo 1.0, sees every clarity comparison in
+  both orders, on the same restyled texts and with the same prompt. Claude judges are said to
+  favour Claude-written proofs if Ergo's human win rate exceeds the Claude panel's by more than
+  **10 points** on the same full-text comparisons, and the 95% bootstrap interval of the paired
+  difference lies above 0. If so, H1 and H4 are reported under both panels, and a result is
+  called robust only if both panels support it.
+
 A hypothesis is reported as *supported*, *not supported* or *too few pairs* (fewer than 5
 proofs or 5 comparisons in its stratum). Nothing is reported as proved.
 
@@ -47,7 +56,9 @@ tier A text). Statements are neutral: no theorem names, no hints at the method.
 
 Generators: Claude Fable 5.2, Opus 5.5 and Sonnet 5.5, all at high effort, adaptive
 thinking, one sample per theorem and arm. Judges: the same three models; a model never
-grades or judges its own proof.
+grades or judges its own proof. Second panel: Amazon Ergo 1.0 on Amazon Bedrock (inference
+profile `us.amazon.ergo-1.0`), which wrote none of the proofs. It judges and grades alongside
+the Claude panel but never changes the Claude panel's verdicts or the correctness gate.
 
 ## Procedure (stage order)
 
@@ -67,7 +78,8 @@ grades or judges its own proof.
    - **fail:** both say wrong, or the proof was cut off or empty.
    - **disputed:** anything else. Disputed proofs go to `human_review.csv`; Ian's decision
      in `human_review_decisions.csv` overrides the graders. Undecided disputes are left out.
-   Only passing proofs go further.
+   Only passing proofs go further. Ergo also grades every proof, as an observer: its verdicts
+   are compared with the gate and never change it.
 6. **revise** (arm V). Each passing arm C proof is given back to its own generator with
    "simplify this proof"; the result is graded like any other proof.
 7. **restyle.** Sonnet rewrites every passing AI proof and every human proof in one neutral
@@ -79,9 +91,10 @@ grades or judges its own proof.
    instead.
 9. **extract.** Haiku lists each proof's claims, the dependency graph between them (depth)
    and the share of the text that is computation.
-10. **calibrate.** Each panel judge sees each known-answer pair (clean vs padded) in both
-    orders. A judge that prefers the padded proof on more than **2** of the 10 items is
-    dropped. At least 2 judges must remain, or the run stops.
+10. **calibrate.** Each panel judge, and Ergo, sees each known-answer pair (clean vs padded) in
+    both orders. A judge that prefers the padded proof on more than **2** of the 10 items is
+    dropped. At least 2 Claude judges must remain, or the run stops. If Ergo is dropped, the run
+    goes on and H5 is reported as not run.
 11. **blindtest.** On 20 AI–human pairs, judges are asked which proof the AI wrote, on raw
     and on restyled text. If restyled pairs are identified more than **65%** of the time, the
     run stops so the restyle can be tightened (`restyle_strict.txt`); the analysis records
@@ -91,7 +104,9 @@ grades or judges its own proof.
     Questions: which proof is clearer overall, which has the simpler central idea, which is
     better written (idea and write-up allow a tie). A side wins a comparison only if both
     judges pick it; otherwise the comparison is a split. Arm C proofs are also compared in a
-    claims-only form (the extracted claims, no prose), as a control for length.
+    claims-only form (the extracted claims, no prose), as a control for length. Ergo judges
+    every comparison in both orders, and its verdict follows the same rule: a side wins only
+    if Ergo picks it in both orders.
 13. **same_idea.** Haiku judges whether the AI and human proofs rest on the same central idea.
 
 ## Labels (what the model knew)
@@ -111,14 +126,27 @@ Per generator and theorem, from the probes:
   the full-text clarity comparison (splits count as not a human win).
 - **Secondary:** raw length ratio; claims, dependency depth and computation share; same
   central idea; thinking tokens per word of the final proof; trimmed-form win rate.
+- **Family bias (H5):** human win rate under the Claude panel and under Ergo on the same
+  comparisons; their paired difference; Cohen's kappa between the two panels' verdicts
+  (AI, human, split); each Claude judge's single-order picks against Ergo's picks in the same
+  order on the same pairs; H1's win-rate test under Ergo; Ergo's grades against the gate
+  (agreement and kappa) and how many human proofs Ergo passes.
 - **Statistics:** medians with 95% bootstrap intervals (5,000 resamples, seed 20261203);
-  win rates with Wilson 95% intervals; sign test for H3.
+  win rates with Wilson 95% intervals; sign test for H3; paired bootstrap interval for H5.
 
 ## Checks reported with the results
 
-Judge agreement; calibration misses per judge; blinding-test rates; human proofs passing
+Judge agreement; calibration misses per judge, Ergo included; blinding-test rates; human proofs passing
 the gate (should be all); disputed proofs and how they were decided; rejected rewrites;
-refusals and failures; total spend.
+refusals and failures; spend per provider (Anthropic and Amazon Bedrock).
+
+## Limits fixed in advance
+
+Ergo is one model from one other lab, so H5 shows whether the Claude panel differs from it,
+not which panel is right; Ergo may have its own taste. Both sides of every pair are restyled
+by Sonnet before judging, so Ergo also reads Claude-written text on both sides; this hides
+who wrote the proof from all judges but does not remove a Claude style from the page. Ian's
+blind reading of 20 pairs stays a separate, human data point.
 
 ## Human reading
 

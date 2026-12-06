@@ -10,7 +10,7 @@ from pathlib import Path
 from . import config as config_mod
 from . import freeze as freeze_mod
 from . import report as report_mod
-from .backend import AnthropicBackend, FakeBackend
+from .backend import AnthropicBackend, Backend, BedrockBackend, FakeBackend, RoutedBackend
 from .context import Context
 from .runner import BudgetStop, Runner, plan, status
 from .stages import PIPELINE, STAGES
@@ -22,6 +22,32 @@ def _ctx(root: Path, dry: bool) -> Context:
     cfg = config_mod.load(root)
     db = cfg.data_dir / ("dryrun.sqlite" if dry else "state.sqlite")
     return Context(cfg, Store(db), results_dir=cfg.results_dir / "dryrun" if dry else None)
+
+
+def _uses_bedrock(ctx: Context) -> bool:
+    used = set(ctx.cfg.generators) | set(ctx.cfg.judging["panel"]) | set(ctx.cfg.second_panel) | \
+        {s.model for s in ctx.cfg.stages.values() if s.model}
+    return any(ctx.cfg.provider(m) == "bedrock" for m in used)
+
+
+def _aws_credentials_found() -> bool:
+    """True if boto3 finds AWS credentials (profile, ~/.aws or environment). Nothing is printed or stored."""
+    try:
+        import boto3
+    except ModuleNotFoundError:
+        return False
+    return boto3.Session().get_credentials() is not None
+
+
+def _real_backend(ctx: Context) -> Backend:
+    cfg = ctx.cfg
+    by_provider: dict[str, Backend] = {"anthropic": AnthropicBackend()}
+    if _uses_bedrock(ctx):
+        bedrock = [m for m in cfg.models.values() if m.provider == "bedrock"]
+        by_provider["bedrock"] = BedrockBackend(
+            cfg.data_dir / "bedrock", regions={m.id: m.region or "us-east-1" for m in bedrock},
+            structured=frozenset(m.id for m in bedrock if m.structured_output))
+    return RoutedBackend(by_provider, {m.id: m.provider for m in cfg.models.values()})
 
 
 def cmd_check(a: argparse.Namespace) -> int:
@@ -38,10 +64,14 @@ def cmd_check(a: argparse.Namespace) -> int:
     ok, why = freeze_mod.check(ctx.cfg.root)
     print("frozen: yes" if ok else "frozen: no")
     print("API key in environment: " + ("yes" if os.environ.get("ANTHROPIC_API_KEY") else "no (needed only for `run`)"))
+    if _uses_bedrock(ctx):
+        print("AWS credentials for Bedrock: " + ("found" if _aws_credentials_found() else "not found (needed only for `run`; README step 4b)"))
     for p in probs + ([] if ok else why):
         print("  - " + p)
     p = plan(ctx)
-    print(f"projected cost at batch prices: ${p.total:.2f} (plan ${ctx.cfg.plan_usd:.2f}, hard cap ${ctx.cfg.hard_cap_usd:.2f})")
+    for provider in sorted({m.provider for m in ctx.cfg.models.values()}):
+        plan_, cap = ctx.cfg.caps(provider)
+        print(f"projected {provider} cost: ${p.total_for(ctx.cfg.models_of(provider)):.2f} (plan ${plan_:.2f}, hard cap ${cap:.2f})")
     return 0 if not probs else 1
 
 
@@ -52,7 +82,10 @@ def cmd_plan(a: argparse.Namespace) -> int:
     for stage, model, n, usd in p.rows:
         if n:
             print(f"{stage:<17}{model:<8}{n:>9}{usd:>10.2f}")
-    print(f"{'total':<34}{p.total:>10.2f}   (+ ${ctx.store.spent():.2f} already spent)")
+    for provider in sorted({m.provider for m in ctx.cfg.models.values()}):
+        models = ctx.cfg.models_of(provider)
+        print(f"{'total ' + provider:<34}{p.total_for(models):>10.2f}   (+ ${ctx.store.spent(models):.2f} already spent; "
+              f"plan ${ctx.cfg.caps(provider)[0]:.2f})")
     return 0
 
 
@@ -81,7 +114,11 @@ def cmd_run(a: argparse.Namespace) -> int:
         if not os.environ.get("ANTHROPIC_API_KEY"):
             print("refusing to run: ANTHROPIC_API_KEY is not set (see README, step 4)")
             return 2
-        backend = AnthropicBackend()
+        if _uses_bedrock(ctx) and not _aws_credentials_found():
+            print("refusing to run: no AWS credentials for the Bedrock judge (see README, step 4b), "
+                  "or set second_panel = [] and freeze again to run without it")
+            return 2
+        backend: Backend = _real_backend(ctx)
     else:
         backend = FakeBackend(seed=ctx.cfg.seed)
     if a.accept_blinding_risk:
@@ -107,6 +144,45 @@ def cmd_run(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_smoke(a: argparse.Namespace) -> int:
+    """One real request per second-panel model (a known-correct calibration proof to grade), to check
+    credentials, model access and that the answer parses. Costs a few cents on Bedrock; nothing else."""
+    import json as json_
+    from . import schemas
+    from .stages import parse_json
+
+    ctx = _ctx(a.root, False)
+    if not _uses_bedrock(ctx):
+        print("no Bedrock model in this study")
+        return 0
+    if not _aws_credentials_found():
+        print("no AWS credentials found (README step 4b)")
+        return 2
+    item = ctx.calibration[-1]
+    backend = _real_backend(ctx)
+    code = 0
+    for j in ctx.cfg.second_panel:
+        sp = ctx.spec(f"smoke-{j}", "grade", j, ctx.prompt("grade.txt", STATEMENT=item["statement"], PROOF=item["proof"]),
+                      system=ctx.prompt("grader.system.txt"), schema=schemas.GRADE)
+        bid = backend.submit([(sp.custom_id, sp.params)])
+        for r in backend.results(bid):
+            if r.kind != "succeeded":
+                print(f"{j}: FAILED: {r.error}")
+                code = 1
+                continue
+            try:
+                verdict = parse_json(r.text, r.stop_reason).get("verdict")
+            except ValueError:
+                verdict = None
+            cost = __import__("psim.pricing", fromlist=["usd"]).usd(ctx.cfg, j, r.input_tokens, r.output_tokens)
+            print(f"{j}: stop={r.stop_reason} verdict={verdict!r} (expected 'correct') "
+                  f"tokens in/out {r.input_tokens}/{r.output_tokens}, about ${cost:.3f}")
+            if verdict is None:
+                print("  the answer did not parse as JSON: " + json_.dumps(r.text[:300]))
+                code = 1
+    return code
+
+
 def cmd_status(a: argparse.Namespace) -> int:
     print(status(_ctx(a.root, a.dry_run)))
     return 0
@@ -127,7 +203,7 @@ def cmd_reading(a: argparse.Namespace) -> int:
 
 def cmd_cancel(a: argparse.Namespace) -> int:
     ctx = _ctx(a.root, False)
-    backend = AnthropicBackend()
+    backend = _real_backend(ctx)
     for b in ctx.store.open_batches():
         backend.cancel(b["batch_id"])
         print(f"cancel requested: {b['batch_id']} ({b['stage']}); run `psim run` later to collect what finished")
@@ -159,6 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--dry-run", action="store_true")
     p.set_defaults(fn=cmd_reading)
     sub.add_parser("cancel", help="cancel batches in flight").set_defaults(fn=cmd_cancel)
+    sub.add_parser("smoke", help="one paid test call per Bedrock judge (a few cents)").set_defaults(fn=cmd_smoke)
     a = ap.parse_args(argv)
     return a.fn(a)
 

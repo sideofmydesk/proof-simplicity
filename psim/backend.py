@@ -1,12 +1,18 @@
-"""Batch backends: the real Message Batches API, and an offline fake for dry runs and tests."""
+"""Batch backends: Anthropic's Message Batches API, Amazon Bedrock (Converse), a router between
+them, and an offline fake for dry runs and tests.
+
+Every request is stored in the Anthropic Messages shape. The Bedrock backend translates it.
+"""
 
 from __future__ import annotations
 
 import json
 import random
 import uuid
-from dataclasses import dataclass
-from typing import Any, Iterator, Protocol
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Callable, Iterator, Protocol
 
 
 @dataclass
@@ -68,6 +74,159 @@ class AnthropicBackend:
 
     def cancel(self, batch_id: str) -> None:
         self._client.messages.batches.cancel(batch_id)
+
+
+class BedrockBackend:
+    """Amazon Bedrock through the Converse API, one call per request (a few at a time).
+
+    Bedrock has no batch endpoint that fits here (its batch jobs need S3 buckets and a service
+    role), and the second-panel judge is cheap, so requests are sent one by one when a "batch"
+    is submitted. Each answer is written to data/bedrock/<batch>.jsonl as it arrives, so a run
+    that is interrupted can collect what finished. Credentials come from the standard AWS chain
+    (AWS_PROFILE, ~/.aws, or environment variables); nothing here reads or logs them.
+    """
+
+    PREFIX = "bedrock_"
+
+    def __init__(self, folder: Path, regions: dict[str, str], structured: frozenset[str] = frozenset(),
+                 workers: int = 4, client_factory: Callable[[str], Any] | None = None) -> None:
+        self.folder = folder
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self.regions = regions            # model id -> region
+        self.structured = structured      # model ids that take outputConfig.textFormat
+        self.workers = workers
+        self._factory = client_factory or _boto_client
+        self._clients: dict[str, Any] = {}
+
+    def submit(self, requests: list[tuple[str, dict[str, Any]]]) -> str:
+        bid = self.PREFIX + uuid.uuid4().hex[:16]
+        path = self.folder / f"{bid}.jsonl"
+        with path.open("w", encoding="utf-8") as f, ThreadPoolExecutor(self.workers) as pool:
+            for res in pool.map(lambda r: self._call(*r), requests):
+                f.write(json.dumps(asdict(res)) + "\n")
+                f.flush()
+        (self.folder / f"{bid}.done").touch()
+        return bid
+
+    def is_ended(self, batch_id: str) -> bool:
+        # A batch interrupted mid-way has no .done file: collect what it has, the rest is resent.
+        return (self.folder / f"{batch_id}.jsonl").exists()
+
+    def results(self, batch_id: str) -> Iterator[Result]:
+        path = self.folder / f"{batch_id}.jsonl"
+        if not path.exists():
+            return
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                yield Result(**json.loads(line))
+
+    def cancel(self, batch_id: str) -> None:
+        """Nothing runs in the background, so there is nothing to cancel."""
+
+    # -- one request ----------------------------------------------------
+    def _client(self, region: str) -> Any:
+        if region not in self._clients:
+            self._clients[region] = self._factory(region)
+        return self._clients[region]
+
+    def _call(self, custom_id: str, params: dict[str, Any]) -> Result:
+        model_id = params["model"]
+        try:
+            resp = self._client(self.regions[model_id]).converse(**to_converse(params, model_id in self.structured))
+        except Exception as e:  # noqa: BLE001 - every failure is recorded and retried by the runner
+            return Result(custom_id=custom_id, kind="errored", error=f"{type(e).__name__}: {str(e)[:300]}")
+        return from_converse(custom_id, resp, json_wanted=bool((params.get("output_config") or {}).get("format")))
+
+
+def _boto_client(region: str) -> Any:
+    import boto3  # imported lazily so the Anthropic-only and dry runs work without it
+    from botocore.config import Config as BotoConfig
+
+    return boto3.client("bedrock-runtime", region_name=region,
+                        config=BotoConfig(read_timeout=900, retries={"max_attempts": 8, "mode": "adaptive"}))
+
+
+JSON_INSTRUCTION = ("\n\nAnswer with one JSON object and nothing else (no code fence, no comments). "
+                    "It must match this JSON Schema:\n")
+
+
+def to_converse(params: dict[str, Any], structured: bool = False) -> dict[str, Any]:
+    """Anthropic Messages request -> Bedrock Converse request. The JSON schema always goes into the
+    prompt; with structured = True it is also sent as outputConfig.textFormat."""
+    fmt = (params.get("output_config") or {}).get("format")
+    messages = []
+    for i, m in enumerate(params["messages"]):
+        text = m["content"]
+        if fmt and i == len(params["messages"]) - 1:
+            text += JSON_INSTRUCTION + json.dumps(fmt["schema"])
+        messages.append({"role": m["role"], "content": [{"text": text}]})
+    req: dict[str, Any] = {"modelId": params["model"], "messages": messages,
+                           "inferenceConfig": {"maxTokens": int(params["max_tokens"])}}
+    if params.get("system"):
+        req["system"] = [{"text": params["system"]}]
+    if fmt and structured:
+        req["outputConfig"] = {"textFormat": {"type": "json_schema", "structure": {
+            "jsonSchema": {"schema": json.dumps(fmt["schema"]), "name": "answer"}}}}
+    return req
+
+
+_STOP = {"end_turn": "end_turn", "stop_sequence": "end_turn", "max_tokens": "max_tokens",
+         "model_context_window_exceeded": "max_tokens", "guardrail_intervened": "refusal",
+         "content_filtered": "refusal"}
+
+
+def from_converse(custom_id: str, resp: dict[str, Any], json_wanted: bool = False) -> Result:
+    blocks = resp.get("output", {}).get("message", {}).get("content", [])
+    text = "".join(b["text"] for b in blocks if "text" in b)
+    reasoning = "".join(((b.get("reasoningContent") or {}).get("reasoningText") or {}).get("text", "")
+                        for b in blocks)
+    usage = resp.get("usage", {})
+    out_tokens = int(usage.get("outputTokens", 0))
+    if json_wanted:
+        text = extract_json(text)
+    return Result(
+        custom_id=custom_id, kind="succeeded", text=text,
+        stop_reason=_STOP.get(resp.get("stopReason", ""), resp.get("stopReason")),
+        input_tokens=int(usage.get("inputTokens", 0)), output_tokens=out_tokens,
+        # Bedrock reports no separate count; estimate the reasoning share from its length.
+        thinking_tokens=min(out_tokens, len(reasoning) // 4),
+        cache_read=int(usage.get("cacheReadInputTokens", 0) or 0),
+        cache_write=int(usage.get("cacheWriteInputTokens", 0) or 0),
+    )
+
+
+def extract_json(text: str) -> str:
+    """The outermost JSON object in a reply that may carry a code fence or a sentence around it."""
+    start, end = text.find("{"), text.rfind("}")
+    return text[start:end + 1] if 0 <= start < end else text
+
+
+class RoutedBackend:
+    """Sends each batch to the backend of its models' provider. A batch never mixes providers."""
+
+    def __init__(self, by_provider: dict[str, Backend], provider_of_model_id: dict[str, str]) -> None:
+        self.by_provider = by_provider
+        self.provider_of = provider_of_model_id
+
+    def submit(self, requests: list[tuple[str, dict[str, Any]]]) -> str:
+        providers = {self.provider_of[p["model"]] for _, p in requests}
+        if len(providers) != 1:
+            raise ValueError(f"a batch must use one provider, got {sorted(providers)}")
+        return self.by_provider[providers.pop()].submit(requests)
+
+    def _for(self, batch_id: str) -> Backend:
+        if batch_id.startswith(BedrockBackend.PREFIX) and "bedrock" in self.by_provider:
+            return self.by_provider["bedrock"]
+        return self.by_provider["anthropic"]
+
+    def is_ended(self, batch_id: str) -> bool:
+        return self._for(batch_id).is_ended(batch_id)
+
+    def results(self, batch_id: str) -> Iterator[Result]:
+        return self._for(batch_id).results(batch_id)
+
+    def cancel(self, batch_id: str) -> None:
+        self._for(batch_id).cancel(batch_id)
 
 
 class FakeBackend:

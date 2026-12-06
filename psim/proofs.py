@@ -62,11 +62,19 @@ def judges_for(ctx: Context, gen: str) -> list[str]:
     return panel[: int(ctx.cfg.judging["judges_per_item"])]
 
 
+def second_judges(ctx: Context) -> list[str]:
+    """Second-panel judges that passed calibration (all of them before calibration has run)."""
+    ok = ctx.store.kv_get("second_judges_ok")
+    return [j for j in ctx.cfg.second_panel if ok is None or j in ok]
+
+
 def gate(ctx: Context) -> dict[str, str]:
     """Correctness gate per proof key: pass | fail | disputed | pending."""
     decisions = _human_decisions(ctx)
     verdicts: dict[str, list[str]] = {}
     for r in ctx.store.rows("grade"):
+        if r.meta.get("observer"):
+            continue  # second-panel graders are compared with the gate, never part of it
         if r.status in ("succeeded",) and r.parsed:
             verdicts.setdefault(r.meta["proof"], []).append(r.parsed.get("verdict", "wrong"))
         elif r.status in ("refused", "truncated", "failed"):

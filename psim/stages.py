@@ -156,6 +156,11 @@ def build_grade(ctx: Context) -> list[Spec]:
         for g in P.graders_for(ctx, p.gen):
             out.append(ctx.spec(f"grd-{p.key}-{g}", "grade", g, user, system=system, schema=schemas.GRADE,
                                 meta={"proof": p.key, "grader": g}, stage_cfg=cfg_name))
+        # Second-panel (non-Claude) graders grade the same text as observers: their verdicts are
+        # compared with the gate but never change it.
+        for g in ctx.cfg.second_panel:
+            out.append(ctx.spec(f"grd-{p.key}-{g}", "grade", g, user, system=system, schema=schemas.GRADE,
+                                meta={"proof": p.key, "grader": g, "observer": True}, stage_cfg=cfg_name))
     return out
 
 
@@ -210,7 +215,7 @@ def build_extract(ctx: Context) -> list[Spec]:
 
 
 def build_calibrate(ctx: Context) -> list[Spec]:
-    """Every panel judge sees each known-answer pair in both orders."""
+    """Every judge, Claude panel and second panel, sees each known-answer pair in both orders."""
     texts = P.restyled(ctx)
     system = ctx.prompt("judge.system.txt")
     out = []
@@ -218,7 +223,7 @@ def build_calibrate(ctx: Context) -> list[Spec]:
         clean, bloat = texts.get(f"{c['id']}-clean"), texts.get(f"{c['id']}-bloat")
         if not clean or not bloat:
             continue
-        for j in ctx.cfg.judging["panel"]:
+        for j in tuple(ctx.cfg.judging["panel"]) + ctx.cfg.second_panel:
             for order in (1, 2):
                 a, b = (clean, bloat) if order == 1 else (bloat, clean)
                 out.append(ctx.spec(
@@ -282,15 +287,18 @@ def build_judge(ctx: Context) -> list[Spec]:
         judges = P.judges_for(ctx, p.gen)
         # One judge left after calibration (a judge was dropped): it sees both orders.
         both = int(ctx.cfg.judging.get("orders_per_judge", 2)) == 2 or len(judges) < 2
-        for i, j in enumerate(judges):
+        plan_ = [(j, (1, 2) if both else (i % 2 + 1,), "claude") for i, j in enumerate(judges)]
+        # Second panel: every comparison, both orders, same restyled texts and prompt (family-bias control).
+        plan_ += [(j, (1, 2), "second") for j in P.second_judges(ctx)]
+        for j, orders, panel in plan_:
             for form, a, h in forms:
-                for order in ((1, 2) if both else (i % 2 + 1,)):
+                for order in orders:
                     one, two = (a, h) if order == 1 else (h, a)
                     out.append(ctx.spec(
                         f"jdg-{form}-{p.key}-{j}-{order}", "judge", j,
                         ctx.prompt("judge.txt", STATEMENT=ctx.by_id[p.thm].statement, PROOF_1=one, PROOF_2=two),
                         system=system, schema=schemas.JUDGE,
-                        meta={"proof": p.key, "judge": j, "form": form, "order": order,
+                        meta={"proof": p.key, "judge": j, "form": form, "order": order, "panel": panel,
                               "ai_is": "1" if order == 1 else "2"}))
     return out
 
@@ -348,15 +356,21 @@ AFTER: dict[str, Callable[[Context], None]] = {}
 
 
 def _after_calibrate(ctx: Context) -> None:
-    misses: dict[str, set[str]] = {j: set() for j in ctx.cfg.judging["panel"]}
+    panel, second = tuple(ctx.cfg.judging["panel"]), ctx.cfg.second_panel
+    misses: dict[str, set[str]] = {j: set() for j in panel + second}
     for r in ctx.store.rows("calibrate"):
         j, cal = r.meta["judge"], r.meta["cal"]
+        if j not in misses:
+            continue
         if r.status != "succeeded" or (r.parsed or {}).get("overall") != r.meta["clean_is"]:
             misses[j].add(cal)
     limit = int(ctx.cfg.judging["calibration_max_misses"])
-    ok = [j for j, m in misses.items() if len(m) <= limit]
+    ok = [j for j in panel if len(misses[j]) <= limit]
     ctx.store.kv_set("calibration_misses", {j: sorted(m) for j, m in misses.items()})
     ctx.store.kv_set("judges_ok", ok)
+    # A second-panel judge that fails calibration is left out of the family-bias check (and the
+    # report says so); it never stops the main study.
+    ctx.store.kv_set("second_judges_ok", [j for j in second if len(misses[j]) <= limit])
     if len(ok) < int(ctx.cfg.judging["judges_per_item"]):
         raise RuntimeError(f"only {len(ok)} judges passed calibration ({ok}); the plan needs at least 2")
 

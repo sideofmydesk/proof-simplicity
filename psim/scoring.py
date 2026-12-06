@@ -72,6 +72,8 @@ def structure(parsed: dict[str, Any] | None) -> dict[str, Any]:
 class Results:
     proofs: list[dict[str, Any]] = field(default_factory=list)
     comparisons: list[dict[str, Any]] = field(default_factory=list)
+    second_comparisons: list[dict[str, Any]] = field(default_factory=list)   # non-Claude judges, per judge
+    single_votes: list[dict[str, Any]] = field(default_factory=list)
     labels: dict[tuple[str, str], str] = field(default_factory=dict)
     probe_detail: list[dict[str, Any]] = field(default_factory=list)
     gate: dict[str, str] = field(default_factory=dict)
@@ -142,30 +144,153 @@ def compute(ctx: Context) -> Results:
     # Clarity: a comparison is one AI-vs-human pair seen in both orders. With orders_per_judge = 2
     # that is (proof, judge, form); with 1 it is (proof, form), one order from each of two judges.
     # Either way a side wins only if it is chosen in both orders; otherwise the result is "split".
+    # The second (non-Claude) panel is scored the same way, per judge, and kept apart from the
+    # Claude panel so the pre-registered primary measures are unchanged.
     both = int(ctx.cfg.judging.get("orders_per_judge", 2)) == 2
+    meta_of = {row["proof"]: row for row in res.proofs}
     votes: dict[tuple[str, str, str], dict[int, dict[str, str]]] = {}
+    second: dict[tuple[str, str, str], dict[int, dict[str, str]]] = {}
     for r in ctx.store.rows("judge", "succeeded"):
         m = r.meta
-        unit = m["judge"] if both else "pair"
-        votes.setdefault((m["proof"], unit, m["form"]), {})[m["order"]] = {"ai_is": m["ai_is"], **(r.parsed or {})}
-    meta_of = {row["proof"]: row for row in res.proofs}
+        vote = {"ai_is": m["ai_is"], "judge": m["judge"], **(r.parsed or {})}
+        if m.get("panel") == "second":
+            second.setdefault((m["proof"], m["judge"], m["form"]), {})[m["order"]] = vote
+        else:
+            votes.setdefault((m["proof"], m["judge"] if both else "pair", m["form"]), {})[m["order"]] = vote
+    res.comparisons = _combine(votes, meta_of)
+    res.second_comparisons = _combine(second, meta_of)
+    res.single_votes = _single_votes(votes, second)
+
+    _hypotheses(ctx, res)
+    _family_bias(ctx, res)
+    _extras(ctx, res)
+    return res
+
+
+def _pick(vote: dict[str, str], q: str) -> str:
+    v = vote.get(q)
+    return "tie" if v == "tie" else ("ai" if v == vote["ai_is"] else "human")
+
+
+def _combine(votes: dict[tuple[str, str, str], dict[int, dict[str, str]]],
+             meta_of: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """A side wins a comparison only if it is picked in both orders; otherwise it is a split."""
+    out_rows = []
     for (proof, judge, form), by_order in votes.items():
         if set(by_order) != {1, 2}:
             continue
         out = {"proof": proof, "judge": judge, "form": form}
         for q in ("overall", "idea", "writeup"):
-            picks = []
-            for o in (1, 2):
-                v = by_order[o].get(q)
-                picks.append("tie" if v == "tie" else ("ai" if v == by_order[o]["ai_is"] else "human"))
-            out[q] = picks[0] if picks[0] == picks[1] else "split"
+            a, b = _pick(by_order[1], q), _pick(by_order[2], q)
+            out[q] = a if a == b else "split"
         pr = meta_of.get(proof, {})
         out.update({k: pr.get(k) for k in ("arm", "gen", "thm", "tier", "label")})
-        res.comparisons.append(out)
+        out_rows.append(out)
+    return out_rows
 
-    _hypotheses(ctx, res)
-    _extras(ctx, res)
-    return res
+
+def _single_votes(claude: dict, second: dict) -> list[dict[str, Any]]:
+    """Each Claude judge's single-order pick next to the second panel's pick on the same pair, form and order."""
+    rows = []
+    for (proof, _, form), by_order in claude.items():
+        for order, vote in by_order.items():
+            for (p2, j2, f2), by2 in second.items():
+                if p2 == proof and f2 == form and order in by2:
+                    rows.append({"proof": proof, "form": form, "order": order, "claude_judge": vote["judge"],
+                                 "second_judge": j2, "claude": _pick(vote, "overall"),
+                                 "second": _pick(by2[order], "overall")})
+    return rows
+
+
+def cohen_kappa(a: list[str], b: list[str]) -> float | None:
+    if not a or len(a) != len(b):
+        return None
+    cats = sorted(set(a) | set(b))
+    n = len(a)
+    po = sum(x == y for x, y in zip(a, b)) / n
+    pe = sum((a.count(c) / n) * (b.count(c) / n) for c in cats)
+    return None if pe == 1 else (po - pe) / (1 - pe)
+
+
+def paired_diff_ci(pairs: list[tuple[int, int]], n_boot: int, rng: random.Random) -> tuple[float | None, float | None, float | None]:
+    """Mean of (second - claude) over paired 0/1 outcomes, with a 95% bootstrap interval."""
+    if not pairs:
+        return None, None, None
+    diffs = [b - a for a, b in pairs]
+    mean = sum(diffs) / len(diffs)
+    boots = sorted(sum(rng.choices(diffs, k=len(diffs))) / len(diffs) for _ in range(n_boot))
+    return mean, boots[int(0.025 * n_boot)], boots[int(0.975 * n_boot) - 1]
+
+
+def _family_bias(ctx: Context, res: Results) -> None:
+    """H5. Do Claude judges favour Claude-written proofs more than a non-Claude judge does?
+    Same restyled texts, same prompt; the second panel sees both orders, like the Claude pair."""
+    second_ok = ctx.store.kv_get("second_judges_ok")
+    if not ctx.cfg.second_panel:
+        res.hypotheses["H5"] = {"verdict": "not run (no second panel)"}
+        return
+    if second_ok is not None and not second_ok:
+        res.hypotheses["H5"] = {"verdict": "not run (the second-panel judge failed calibration)",
+                                "calibration_misses": ctx.store.kv_get("calibration_misses")}
+        return
+    a = ctx.cfg.analysis
+    rng = random.Random(f"{ctx.cfg.seed}:H5")
+    nb = int(a["bootstrap"])
+    claude = {(c["proof"], c["form"]): c for c in res.comparisons}
+    out: dict[str, Any] = {}
+    verdicts = []
+    for j in sorted({c["judge"] for c in res.second_comparisons}):
+        mine = {(c["proof"], c["form"]): c for c in res.second_comparisons if c["judge"] == j}
+        keys = sorted(set(mine) & set(claude))
+        full = [k for k in keys if k[1] == "full"]
+        pairs = [(int(claude[k]["overall"] == "human"), int(mine[k]["overall"] == "human")) for k in full]
+        diff = paired_diff_ci(pairs, nb, rng)
+        kappa = cohen_kappa([claude[k]["overall"] for k in full], [mine[k]["overall"] for k in full])
+        claude_rate = wilson(sum(p[0] for p in pairs), len(pairs))
+        second_rate = wilson(sum(p[1] for p in pairs), len(pairs))
+        flagged = (diff[0] is not None and diff[1] is not None and diff[0] > float(a.get("family_bias_gap", 0.10))
+                   and diff[1] > 0)
+        # Robustness: H1's win-rate test on the same unseen arm C pairs, judged by this panel.
+        unseen = [k for k in full if mine[k]["arm"] == "C" and mine[k]["label"] == "unknown"]
+        h1_second = wilson(sum(mine[k]["overall"] == "human" for k in unseen), len(unseen))
+        all_second = wilson(sum(p[1] for p in pairs), len(pairs))
+        out[j] = {"n_comparisons": len(pairs), "claude_human_win_rate": claude_rate,
+                  "h4_win_test_holds": all_second[0] is not None and all_second[0] > a["h1_human_win_rate"],
+                  f"{j}_human_win_rate": second_rate, "difference": diff, "cohen_kappa_overall": kappa,
+                  "h1_human_win_rate_unseen": h1_second,
+                  "h1_win_test_holds": h1_second[0] is not None and h1_second[0] > a["h1_human_win_rate"],
+                  "family_bias_flag": flagged}
+        verdicts.append(flagged)
+        # Per Claude judge, single order, against this judge on the same pair, form and order.
+        per = {}
+        for v in res.single_votes:
+            if v["second_judge"] != j or v["form"] != "full":
+                continue
+            d = per.setdefault(v["claude_judge"], [0, 0, 0])
+            d[0] += 1
+            d[1] += v["claude"] == "human"
+            d[2] += v["second"] == "human"
+        out[j]["per_claude_judge"] = {cj: {"n": n, "claude_picks_human": k1 / n, f"{j}_picks_human": k2 / n}
+                                      for cj, (n, k1, k2) in sorted(per.items()) if n}
+        # Correctness: observer grades against the gate.
+        out[j]["grading"] = _grading_agreement(ctx, res, j)
+    n = min((d["n_comparisons"] for d in out.values()), default=0)
+    out["verdict"] = _verdict(any(verdicts), n, n) if n else "no data"
+    if out["verdict"] == "supported":
+        out["verdict"] = "supported (family bias flagged: report H1 and H4 under both panels)"
+    res.hypotheses["H5"] = out
+
+
+def _grading_agreement(ctx: Context, res: Results, judge: str) -> dict[str, Any]:
+    obs = {r.meta["proof"]: (r.parsed or {}).get("verdict") for r in ctx.store.rows("grade", "succeeded")
+           if r.meta.get("observer") and r.meta["grader"] == judge}
+    keys = [k for k, g in res.gate.items() if g in ("pass", "fail") and k in obs]
+    gate = [res.gate[k] for k in keys]
+    theirs = ["pass" if obs[k] in ("correct", "minor_gap") else "fail" for k in keys]
+    human = [k for k in obs if k.startswith("H-")]
+    return {"n": len(keys), "agreement": (sum(x == y for x, y in zip(gate, theirs)) / len(keys)) if keys else None,
+            "cohen_kappa": cohen_kappa(gate, theirs),
+            "human_proofs_passed": f"{sum(obs[k] in ('correct', 'minor_gap') for k in human)} of {len(human)}"}
 
 
 def _rate(comps: list[dict[str, Any]], q: str = "overall") -> tuple[int, int]:
@@ -261,9 +386,12 @@ def _extras(ctx: Context, res: Results) -> None:
     res.extra["disputed"] = sorted(k for k, v in res.gate.items() if v == "disputed")
     res.extra["calibration_misses"] = ctx.store.kv_get("calibration_misses")
     res.extra["judges_ok"] = ctx.store.kv_get("judges_ok")
+    res.extra["second_judges_ok"] = ctx.store.kv_get("second_judges_ok")
     rej = P.restyle_rejected(ctx)
     res.extra["restyle_rejected_ai"] = sum(1 for k in rej if not k.startswith("H-"))
     res.extra["restyle_rejected_human"] = sum(1 for k in rej if k.startswith("H-"))
     res.extra["spent_usd"] = ctx.store.spent()
+    for provider in sorted({m.provider for m in ctx.cfg.models.values()}):
+        res.extra[f"spent_usd_{provider}"] = ctx.store.spent(ctx.cfg.models_of(provider))
     res.extra["refused"] = len(ctx.store.rows(status="refused"))
     res.extra["failed"] = len(ctx.store.rows(status="failed"))

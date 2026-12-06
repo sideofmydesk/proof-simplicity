@@ -17,6 +17,7 @@ is the `claude-dev` server (Ubuntu 24.04 arm64), in `/srv/workspaces/proof-simpl
 | Generators | Fable 5.2, Opus 5.5, Sonnet 5.5 at high effort | `[study] generators`, `[stages.generate]` |
 | Arms | C (cold), S (simplicity asked), V (self-simplify), plus the memory probes | `[study] arms` |
 | Judges | the same three, never their own proofs; two per pair | `[judging] panel`, `judges_per_item` |
+| Second judge (not Claude) | Amazon Ergo 1.0 on Bedrock: every pair in both orders, plus an observer grade of every proof; reported beside the Claude panel (H5), never mixed into it | `second_panel` (`[]` = off), `[models.ergo]` |
 | Pair order | judge 1 sees the AI proof first, judge 2 second; a side wins only if both pick it | `orders_per_judge = 1` (2 = each judge sees both orders, about +$15) |
 | Graders | two per proof, never the generator; human proofs by Opus and Sonnet | `grader_order` |
 | Grading effort | low for tiers A and D (classical proofs), medium for B and C | `easy_grade_tiers`, `[stages.grade_easy]` |
@@ -27,12 +28,17 @@ is the `claude-dev` server (Ubuntu 24.04 arm64), in `/srv/workspaces/proof-simpl
 | Leak flag | 25 shared words with the human proof (tiers B, C) | `verbatim_leak_words` |
 | H1 pass marks | median length ratio above 1.5 and human wins above 60% | `[analysis]` |
 | Budget | $120.60, your Console credit (expires Dec 11, 2026): both the plan stop and the hard cap | `plan_usd`, `hard_cap_usd` in `[budget]` |
+| Bedrock budget | $30 plan stop, $40 hard cap, billed to the Side Of My Desk™ AWS account | `bedrock_plan_usd`, `bedrock_hard_cap_usd` |
 | Your blind reading | 20 pairs | `human_reading_pairs` |
 | Seed | 20261203 | `[study] seed` |
 
 **Cost.** `python -m psim plan` prints the projection per stage and model. With all 24
-theorems it is **$93.73** at batch prices, assuming every proof passes the correctness gate
-(the most expensive case). Fewer passing proofs cost less.
+theorems it is **$93.73** on Anthropic at batch prices, plus about **$21** on Amazon Bedrock for
+Ergo (about $11 judging, $10 grading, at $1.10 / $3.30 per million tokens with no batch
+discount, planned at three times a Claude judge's output because Ergo reasons before it
+answers). Both assume every proof passes the correctness gate (the most expensive case).
+Fewer passing proofs cost less. The two bills are separate: Bedrock never draws on the
+Anthropic credit.
 
 **Budget guard.** Two limits, both enforced before anything is sent:
 
@@ -42,6 +48,7 @@ theorems it is **$93.73** at batch prices, assuming every proof passes the corre
   planned stops the run early instead of late.
 - *Hard cap ($120.60).* No batch is sent whose worst case (every request using its full
   `max_tokens`) could take total spend past it. This holds even with `allow_over_plan = true`.
+- *Bedrock limits ($30 plan, $40 hard cap).* The same two checks, on Bedrock spend alone.
 
 As a second wall, give the API key its own Console workspace whose spend limit equals your remaining credit (step 4).
 
@@ -89,7 +96,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh     # installs ~/.local/bin/uv
 Then check it works offline, with no key and no cost:
 
 ```bash
-pip install pytest && python -m pytest -q tests    # 11 tests, about 20 seconds
+pip install pytest && python -m pytest -q tests    # 19 tests, about 2 minutes
 python -m psim check
 ```
 
@@ -134,6 +141,56 @@ set -a; . ~/.config/proof-simplicity/api.env; set +a
 The runner only checks that the variable is set; the Anthropic SDK reads it. Nothing in
 this folder stores, prints or logs the key, and `.gitignore` keeps `*.env` out of git.
 
+## 4b. AWS access for the Ergo judge (you set it up; it never goes in this folder)
+
+Ergo runs in the Side Of My Desk™ AWS account (somd-automation), us-east-1, through the
+inference profile `us.amazon.ergo-1.0`. claude-dev is not an AWS machine, so it needs its own
+credentials. The runner uses the standard AWS chain (`AWS_PROFILE`, `~/.aws`), never prints or
+stores them, and only calls `bedrock:InvokeModel`.
+
+1. In IAM, create a user only for this study (for example `proof-simplicity-runner`) with this
+   inline policy and nothing else (put your account ID in place of `<ACCOUNT_ID>`):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": "bedrock:InvokeModel",
+    "Resource": [
+      "arn:aws:bedrock:us-east-1:<ACCOUNT_ID>:inference-profile/us.amazon.ergo-1.0",
+      "arn:aws:bedrock:*::foundation-model/amazon.ergo-1.0"
+    ]
+  }]
+}
+```
+
+2. Create one access key for it, and on the server put it in a profile of its own:
+
+```bash
+aws configure --profile proof-simplicity     # region us-east-1; writes ~/.aws/credentials (mode 600)
+```
+
+   No AWS CLI? Create `~/.aws/credentials` yourself with `install -m 600 /dev/null ~/.aws/credentials`
+   and a `[proof-simplicity]` section holding `aws_access_key_id` and `aws_secret_access_key`.
+
+3. In the shell that runs the study: `export AWS_PROFILE=proof-simplicity`.
+4. Check it with one real call (a few cents on Bedrock, nothing on Anthropic):
+
+```bash
+python -m psim smoke     # expect: ergo: stop=end_turn verdict='correct'
+```
+
+   If the answer does not parse as JSON, try `structured_output = true` under `[models.ergo]`.
+5. Optional second wall: an AWS Budgets alert at $30 on that account.
+6. After the run, delete the access key in IAM.
+
+IAM Identity Center (`aws configure sso`, then `aws sso login --use-device-code`) also works and
+needs no long-lived key, but its session can expire during a long run; Ergo requests then fail
+and are retried, and `psim run` after a fresh `aws sso login` finishes them.
+
+To run without Ergo, set `second_panel = []` before the freeze; H5 is then reported as not run.
+
 ## 5. Freeze and publish the plan
 
 When `psim check` shows no problems:
@@ -155,6 +212,7 @@ Use tmux so the run survives a dropped ssh connection:
 tmux new -s proofs
 cd /srv/workspaces/proof-simplicity && . .venv/bin/activate
 set -a; . ~/.config/proof-simplicity/api.env; set +a
+export AWS_PROFILE=proof-simplicity
 python -m psim plan                        # last look at the projected cost
 python -m psim run 2>&1 | tee -a run.log
 ```
@@ -184,7 +242,8 @@ writes to `results/`:
 
 - `report.md`: the hypotheses with their verdicts, plus tables and the method checks.
 - `proofs.csv`: one row per proof.
-- `comparisons.csv`: one row per clarity comparison.
+- `comparisons.csv`: one row per clarity comparison (Claude panel).
+- `comparisons_second_panel.csv`: the same comparisons judged by Ergo.
 - `labels.csv`: what each model knew.
 - `hypotheses.json`: the same verdicts, machine-readable.
 - `human_review.csv`: proofs the two graders disagreed on.
@@ -223,6 +282,13 @@ sqlite3 data/state.sqlite "DELETE FROM requests WHERE stage IN ('restyle','fidel
 
 then freeze again and run. To go on anyway and report the weaker blinding, run
 `python -m psim run --accept-blinding-risk`.
+
+**Ergo failed calibration** (preferred the padded proof on more than 2 of 10). The run goes on
+without it, and H5 is reported as not run.
+
+**Ergo requests fail** (throttling, an expired AWS session, access denied). They are retried up
+to 3 times each; after that they are marked failed and the rest of the study carries on. Fix
+the cause, then run `psim run` again: it resends only what is missing.
 
 **Fewer than two judges passed calibration.** The run stops before judging. The report
 lists each judge's misses. That is a finding in itself; talk it through before going on.
