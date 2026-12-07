@@ -155,3 +155,46 @@ Ergo 10/20. The two extra "1"s for Opus are exactly its two one-order misses.
   then run `python -m psim run --accept-blinding-risk` (about $24 projected).
 - **11:57** Ian: "Judge anyway" (relayed). Deviation 4 added (blinding failed, 12/12 raw and
   restyled), refrozen, committed locally. Run resumed with `--accept-blinding-risk` in tmux `psim-run`.
+- **12:53** Run **complete** (exit 0): judge and same_idea done. `psim report` written to `results/`.
+
+## Final summary (Dec 7, 12:55 UTC)
+
+**What changed in total** (Deviations 1–4 in PREREGISTRATION.md; each refrozen and committed
+locally; nothing pushed)
+1. Strict restyle (`restyle_strict.txt`) after the first blinding failure.
+2. Calibration padding by Sonnet with a reworded `bloat.txt`; an untested item counts as a miss.
+3. Fable is the only Claude judge (`min_claude_judges = 1`). Opus and Sonnet failed calibration.
+4. Judging went ahead despite the failed blinding (`--accept-blinding-risk`).
+
+**Final spend:** Anthropic **$29.56** of $120.60; Bedrock **$12.35** of $40. Total $41.91. Caps never touched.
+
+**Calibration:** Fable 1 miss, Ergo 1 miss (both calA05); Opus 4, Sonnet 4 (dropped). Order
+split is above: Sonnet's misses are in both orders; Opus has two order-2-only misses.
+
+**Blinding:** failed in both rounds. Round 1 (old restyle, 20 pairs): raw 1.0, restyled 1.0.
+Round 2 (strict restyle, Fable, 12 pairs): raw 1.0, restyled 1.0.
+
+**Headline results** (report.md; read with Deviations 3–4 in mind)
+- H1: **no data**. No passing arm C pair with a Claude-panel verdict is labelled `unknown`.
+- H2: no data (no `unknown` stratum). Tier A median ratio 1.96, tier D 1.62.
+- H3: **supported**. S and V are shorter than C (sign tests p < 1e-9), and the human win rate
+  falls from 0.70 (C) to 0.41 (S) and 0.40 (V).
+- H4: **not supported**. Human win rate 0.51 (95% CI 0.42–0.59), 130 comparisons; the AI was
+  identified in 100% of blind pairs.
+- H5: **no family bias flagged**. Fable 0.57 vs Ergo 0.58 human win rate on 107 shared
+  comparisons; kappa 0.67.
+
+**Things that need Ian**
+- **human_review.csv: 14 disputed proofs**, 3 of them human proofs (A02, B02, B04). Put your
+  calls in `results/human_review_decisions.csv`, then run `psim run` and `psim report` again.
+- **Restyle fidelity:** under the strict restyle the fidelity check rejected **94 AI and 18 of 24
+  human rewrites**. Those were judged on the cleaned original instead of the house style, which
+  weakens the blinding further. Worth a line in the write-up.
+- **Ergo gaps:** Bedrock `ServiceUnavailableException` (capacity) left 31 judge requests failed
+  after 3 tries, and 39 hit the 16k max_tokens. So 47 of 261 Ergo comparisons lack one or both
+  orders (38 full, 9 trim). `psim run` does not resend rows already marked `failed` (the store
+  only refreshes `pending` rows), so retrying them would need a small code change and a refreeze.
+  Your call; it would cost about $1 on Bedrock.
+- Fable-written proofs have Ergo verdicts only (Deviation 3).
+- **AWS access key:** not deleted, as instructed. The README says to delete it after the run;
+  wait if you want the Ergo retry above.
