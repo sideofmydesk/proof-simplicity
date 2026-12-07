@@ -158,6 +158,24 @@ separate file. His picks are reported next to the judges', as a separate data po
 Any change after the freeze (a theorem swapped, a prompt fixed) means a new freeze, and the
 change and its reason are listed here and in the report.
 
+**Deviation 1 (7 Dec 2026, before any judging): strict restyle.** The first paid run stopped at
+the blinding test. The 20 blind pairs were identified as AI-written in 20 of 20 raw pairs and in
+20 of 20 restyled pairs (rates 1.0 and 1.0, limit 0.65). As provided for in step 11, the restyle
+prompt was switched from `restyle.txt` to `restyle_strict.txt`, and the restyle, fidelity,
+extract and blindtest stages are redone. The first-round answers are kept in `data/state.sqlite`
+(status `superseded`) and their cost still counts towards both budgets. Hypotheses, thresholds
+and all other stages are unchanged.
+
+**Deviation 2 (7 Dec 2026, before any judging): calibration padding model and prompt.** Haiku
+refused all 10 `calib_bloat` requests (stop reason `refusal`, no output), so no padded proofs
+existed and no judge was calibrated. The runner treated that as zero misses, so every judge
+passed calibration without being tested. Three changes: (a) the padded proofs are written by
+Sonnet 5.5 instead of Haiku (step 1); (b) `prompts/bloat.txt` now states openly that the text
+is for judge calibration and asks for a long-winded but correct proof, with the same list of
+padding devices as before; (c) the calibration check now counts an item a judge was not
+tested on as a miss, so calibration can no longer pass by default. The pass rule (at most 2
+misses of 10) is unchanged.
+
 ## Licence
 
 Text and results CC BY 4.0; code MIT. Contact: research@sideofmydesk.com.

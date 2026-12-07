@@ -357,7 +357,12 @@ AFTER: dict[str, Callable[[Context], None]] = {}
 
 def _after_calibrate(ctx: Context) -> None:
     panel, second = tuple(ctx.cfg.judging["panel"]), ctx.cfg.second_panel
-    misses: dict[str, set[str]] = {j: set() for j in panel + second}
+    # An item a judge was never tested on (no padded proof was made, or the request is missing)
+    # counts as a miss, so calibration can never pass by default.
+    misses: dict[str, set[str]] = {j: {c["id"] for c in ctx.calibration} for j in panel + second}
+    for j, cal in {(r.meta["judge"], r.meta["cal"]) for r in ctx.store.rows("calibrate")}:
+        if j in misses:
+            misses[j].discard(cal)
     for r in ctx.store.rows("calibrate"):
         j, cal = r.meta["judge"], r.meta["cal"]
         if j not in misses:

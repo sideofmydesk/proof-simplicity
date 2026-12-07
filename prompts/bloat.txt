@@ -1,9 +1,13 @@
-Below is a clean, correct proof. For a calibration test, rewrite it into a deliberately worse but still correct version: about twice as long, with needless case splits, redundant verification of obvious facts, restated intermediate results, detours that are later abandoned, and computation where an idea would do. Keep it correct. Do not mention that it was rewritten.
+We are calibrating automated judges of proof clarity. A judge passes the calibration if it prefers a clean proof over a correct but needlessly long-winded proof of the same statement, so we need a long-winded version of the proof below to test it against.
+
+Write a verbose, roundabout proof of the statement that is still fully correct and complete: about twice as long as the original, with needless case splits, redundant verification of obvious facts, restated intermediate results, a detour that is later abandoned, and computation where an idea would do. Every step must remain mathematically valid.
+
+Write it as an ordinary proof text, without notes or comments about how it was produced, because the judge must compare the two proofs on their own merits.
 
 Statement:
 <<STATEMENT>>
 
-Proof:
+Original proof:
 <<PROOF>>
 
-Put the rewritten proof, and nothing else, between <proof> and </proof>.
+Put the long-winded proof, and nothing else, between <proof> and </proof>.

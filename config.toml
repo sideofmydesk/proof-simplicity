@@ -64,7 +64,7 @@ structured_output = false       # true = also send the schema as outputConfig (o
 # planning estimates in tokens (thinking included in est_out); the runner
 # replaces est_out with the observed average once 3 results exist.
 [stages.calib_bloat]
-model = "haiku"
+model = "sonnet"                # was haiku: Haiku refused all 10 requests (Deviations, Dec 7)
 effort = "medium"
 max_tokens = 8000
 est_in = 1200
@@ -173,7 +173,7 @@ trimmed_form_arms = ["C"]             # arms that also get the claims-only (leng
 calibration_max_misses = 2            # judges missing more than this many of 10 are dropped
 blindtest_pairs = 20
 blindtest_max_rate = 0.65             # above this, tighten the restyle (see README)
-restyle_prompt = "restyle.txt"        # switch to "restyle_strict.txt" if the blinding test fails
+restyle_prompt = "restyle_strict.txt" # was restyle.txt: blinding test failed (raw 1.0, restyled 1.0); Deviations, Dec 7
 human_reading_pairs = 20              # blind pairs exported for Ian's own reading
 
 [contamination]
