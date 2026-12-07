@@ -207,3 +207,12 @@ analysis records whichever happened"). All clarity results must be read with thi
 the judges can tell which proof is the AI's, so a preference may reflect authorship as well as
 clarity. Both blinding rounds (1.0/1.0 with 20 pairs and the original restyle; 1.0/1.0 with 12
 pairs and the strict restyle) are reported.
+
+**Deviation 5 (7 Dec 2026, after judging): resending Ergo's failed judge requests.** Amazon
+Bedrock returned `ServiceUnavailableException` (capacity) often enough that 31 Ergo judge
+requests failed all 3 tries, leaving Ergo comparisons with one or both orders missing. These are
+infrastructure failures, unrelated to content. On Ian's instruction, a new `psim run
+--retry-failed MODEL` option puts a model's `failed` requests in the named stages back to
+`pending` with fresh tries; nothing else is resent and recorded spend is kept. It was used once,
+for `ergo` in `judge`. Requests that hit the token limit (`truncated`) are not resent by this
+option. Judging prompts, settings and the scoring rules are unchanged.
