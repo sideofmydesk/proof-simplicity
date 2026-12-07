@@ -223,4 +223,6 @@ before answering (all at exactly 16,000 tokens; successful answers averaged abou
 28 Ergo comparisons still lacked one or both orders after Deviation 5. On Ian's instruction,
 Ergo's `min_max_tokens` was raised to 32,000, and a `--retry-truncated MODEL` option (beside
 `--retry-failed`) resent those 42 requests with the new limit. The prompt, the effort setting and
-the scoring are unchanged. Ergo requests already answered keep their original 16,000 limit.
+the scoring are unchanged. Ergo requests already answered keep their original 16,000 limit. A
+variable-name clash in that option crashed the runner's closing status printout after the
+results were saved; it was fixed (no effect on any request or result) and the study refrozen.

@@ -123,14 +123,14 @@ def cmd_run(a: argparse.Namespace) -> int:
         backend = FakeBackend(seed=ctx.cfg.seed)
     if a.accept_blinding_risk:
         ctx.store.kv_set("accept_blinding_risk", True)
-    for status, models in (("failed", a.retry_failed), ("truncated", a.retry_truncated)):
+    for which, models in (("failed", a.retry_failed), ("truncated", a.retry_truncated)):
         if not models:
             continue
         if not a.stage:
-            print(f"refusing to run: --retry-{status} needs --stage")
+            print(f"refusing to run: --retry-{which} needs --stage")
             return 2
-        n = ctx.store.reset_failed(a.stage, models, status)
-        print(f"reset {n} {status} requests to pending ({', '.join(a.stage)}; {', '.join(models)})")
+        n = ctx.store.reset_failed(a.stage, models, which)
+        print(f"reset {n} {which} requests to pending ({', '.join(a.stage)}; {', '.join(models)})")
     runner = Runner(ctx, backend, sleep=(lambda s: None) if a.dry_run else __import__("time").sleep)
     try:
         if a.stage:
