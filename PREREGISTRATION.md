@@ -196,3 +196,14 @@ a side wins only if Fable picks it in both orders; (c) the blinding test uses Fa
 Sonnet proofs only, so it may have fewer than 20 pairs; (d) H1–H4 under the Claude panel rest on
 one judge and on Opus and Sonnet proofs only, and the report must say so; H5 compares Fable with
 Ergo on those pairs.
+
+**Deviation 4 (7 Dec 2026, before any clarity judging): judging despite failed blinding.**
+With the strict restyle (Deviation 1) and Fable as the only Claude judge (Deviation 3), the
+blinding test had 12 pairs (Opus and Sonnet arm C proofs). Fable identified the AI proof in
+12 of 12 raw and 12 of 12 restyled pairs, at confidence 0.72–0.9, against the 0.65 limit. The
+AI proof was in either slot (slot 1 in 4 restyled pairs), so position does not explain it. Ian
+chose to go on, and the run continues with `--accept-blinding-risk`, as step 11 allows ("the
+analysis records whichever happened"). All clarity results must be read with this in mind:
+the judges can tell which proof is the AI's, so a preference may reflect authorship as well as
+clarity. Both blinding rounds (1.0/1.0 with 20 pairs and the original restyle; 1.0/1.0 with 12
+pairs and the strict restyle) are reported.

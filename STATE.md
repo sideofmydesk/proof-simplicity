@@ -153,3 +153,5 @@ Ergo 10/20. The two extra "1"s for Opus are exactly its two one-order misses.
   don't settle which applies.
   To go on: add Deviation 4 (blinding failed twice, AI proof identified 12/12 restyled), refreeze,
   then run `python -m psim run --accept-blinding-risk` (about $24 projected).
+- **11:57** Ian: "Judge anyway" (relayed). Deviation 4 added (blinding failed, 12/12 raw and
+  restyled), refrozen, committed locally. Run resumed with `--accept-blinding-risk` in tmux `psim-run`.

@@ -1,8 +1,8 @@
 {
-  "sha256": "e45a020b5e4720d7e7858cbb8b89fe3ff5784f83feae92c452b46b8e2f33c396",
-  "frozen_at": "2026-12-07T11:51:47Z",
+  "sha256": "0a885fcfb6d01adc4a108948791ff61c28d2120896ee3d03b2ae7011a8fdd455",
+  "frozen_at": "2026-12-07T11:56:36Z",
   "files": {
-    "PREREGISTRATION.md": "d7da264e24e0d280395d5a3fbe78bc1e71faa0b8882c8360f841b09698fbfb66",
+    "PREREGISTRATION.md": "24cda83cc9c80eb12780ef939abf77f723eef782abc4b13b4d096bc29b61ac45",
     "config.toml": "275223e5c4f9cde71fc4a4dc991895b8788c76a4f7eb828ece4599ca32fe9925",
     "prompts/README.md": "4d3515d68b200ba1be35a45af8f22514f8c7f36b94b97601807f38623bc56778",
     "prompts/arm_C.txt": "489dbefd8c242587c48dcd8d20c3f1312fa3dbbcbb9e95b00d3c54c2589b66e3",
