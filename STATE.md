@@ -199,3 +199,22 @@ Round 2 (strict restyle, Fable, 12 pairs): raw 1.0, restyled 1.0.
 - Fable-written proofs have Ergo verdicts only (Deviation 3).
 - **AWS access key:** not deleted, as instructed. The README says to delete it after the run;
   wait if you want the Ergo retry above.
+
+## Ergo retry (Dec 7, ~13:06 UTC)
+
+- Ian: "Retry Ergo gaps" (relayed). Deviation 5: new `psim run --retry-failed MODEL` option
+  (resets `failed` rows in the named stages to `pending`; truncated rows untouched). Tests 19/19;
+  refrozen and committed locally (b2f00aa). Ran `psim run --stage judge --retry-failed ergo`.
+- All 31 failed requests were resent: 28 succeeded, 3 hit the token limit. Cost **$0.65** on Bedrock.
+- Ergo comparisons incomplete: **28 of 261** (was 47): 19 full, 9 trim. All remaining gaps come
+  from the 16k token limit: 14 have one order truncated, 14 have both. Ergo truncated rows: 42.
+- Updated results:
+  - H3: unchanged (Claude panel only), supported. Human win rate 0.70 (C) → 0.41 (S) / 0.40 (V).
+  - H4: unchanged, not supported. 0.51 (0.42–0.59), 130 comparisons.
+  - H5: still no family bias. 118 shared comparisons (was 107): Fable 0.53 vs Ergo 0.55
+    human win rate; difference +0.03 (95% CI −0.04 to +0.09); kappa 0.67.
+- **Spend:** Anthropic $29.56; Bedrock $13.00. Total $42.55.
+- **Open question for Ian:** the 42 truncated Ergo requests are not retried. My earlier "about $1"
+  covered only the failed ones. Truncated attempts cost about $0.056 each at the 16k limit, so
+  resending them (ideally with a higher `min_max_tokens`, a further deviation) would be roughly
+  $2.50–5. The AWS access key is still in place.
