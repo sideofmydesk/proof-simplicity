@@ -123,12 +123,14 @@ def cmd_run(a: argparse.Namespace) -> int:
         backend = FakeBackend(seed=ctx.cfg.seed)
     if a.accept_blinding_risk:
         ctx.store.kv_set("accept_blinding_risk", True)
-    if a.retry_failed:
+    for status, models in (("failed", a.retry_failed), ("truncated", a.retry_truncated)):
+        if not models:
+            continue
         if not a.stage:
-            print("refusing to run: --retry-failed needs --stage")
+            print(f"refusing to run: --retry-{status} needs --stage")
             return 2
-        n = ctx.store.reset_failed(a.stage, a.retry_failed)
-        print(f"reset {n} failed requests to pending ({', '.join(a.stage)}; {', '.join(a.retry_failed)})")
+        n = ctx.store.reset_failed(a.stage, models, status)
+        print(f"reset {n} {status} requests to pending ({', '.join(a.stage)}; {', '.join(models)})")
     runner = Runner(ctx, backend, sleep=(lambda s: None) if a.dry_run else __import__("time").sleep)
     try:
         if a.stage:
@@ -233,6 +235,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--accept-blinding-risk", action="store_true", help="judge even if the blinding test failed")
     p.add_argument("--retry-failed", metavar="MODEL", action="append",
                    help="resend this model's requests marked 'failed' in the --stage stages (repeatable)")
+    p.add_argument("--retry-truncated", metavar="MODEL", action="append",
+                   help="resend this model's requests cut off at max_tokens in the --stage stages (repeatable)")
     p.set_defaults(fn=cmd_run)
     for name, fn, help_ in (("status", cmd_status, "spend and progress"), ("report", cmd_report, "write results/")):
         p = sub.add_parser(name, help=help_)

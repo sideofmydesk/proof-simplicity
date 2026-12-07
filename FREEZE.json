@@ -1,9 +1,9 @@
 {
-  "sha256": "e801a194842dde8f28d9a3c7eb2b87c5eb72c8ceed24d3da9588996ed3767074",
-  "frozen_at": "2026-12-07T13:03:37Z",
+  "sha256": "41dfa18d8d224897b4d10fd6df99c2e6111cece3d3c231e05b7655ca5d383e27",
+  "frozen_at": "2026-12-07T13:43:30Z",
   "files": {
-    "PREREGISTRATION.md": "2a643a9260a55eec995dde0536f9891bae8c801c8c07336af6e2b47ebc32dc9c",
-    "config.toml": "275223e5c4f9cde71fc4a4dc991895b8788c76a4f7eb828ece4599ca32fe9925",
+    "PREREGISTRATION.md": "af8ad87bf52364104f7d77e51deeb5146291891a7ed51de814da7f64b5a66106",
+    "config.toml": "08dfcd14fe34864729ff835a311cbad580a261a247419b2ff5c155e525982d9e",
     "prompts/README.md": "4d3515d68b200ba1be35a45af8f22514f8c7f36b94b97601807f38623bc56778",
     "prompts/arm_C.txt": "489dbefd8c242587c48dcd8d20c3f1312fa3dbbcbb9e95b00d3c54c2589b66e3",
     "prompts/arm_S.txt": "8d86b72798070ab189d9d8a22cf6791e3d68d7903480f9afd38ae4d6d700da86",
@@ -57,7 +57,7 @@
     "psim/__init__.py": "3fb5324c68785de11f4b862b100912c2c55becbb4aacad709f5cf9e2bd03a7d2",
     "psim/__main__.py": "13a1a5b340cdcfc1902b62be90e508c7c71886000d5bf087e7854aadf09fb35e",
     "psim/backend.py": "6cad4ae4076048d0d88d818904d5b21670f1bd1fbcfe917042a747a8e737a1d9",
-    "psim/cli.py": "cb5bce07c9a0fb762ed5667142b7429209af0c9094b277d7f90731d1fe862549",
+    "psim/cli.py": "7f7c44325737ecacab25d03121b5f4349a08c1e6d8d164de169db69a76e678f0",
     "psim/config.py": "fcd7fa1f35345896b9fae98fe7a881c7af5b9fc83c85b3d290d89b182fde891c",
     "psim/context.py": "c5609b3ca7edfff42dcca027175204e6f344a73b19179e4dae6b76a6d3dd9cc9",
     "psim/freeze.py": "32bb67e00c186fa6779221f99909f6d007f5ac029b4fcf1d2239acec3f5bd8b8",
@@ -68,7 +68,7 @@
     "psim/schemas.py": "96a0aae7f55a58ec39892d03aa8fa3f3d9e654d6581b9080360421b2ab3359e0",
     "psim/scoring.py": "7a0b293ddf7d4bd634641d0938dc8a34c1dfd7d33a7628cb606893d1f7b3a861",
     "psim/stages.py": "a4da3dcf4309df21b9b9fd425c233b7c20abf6d26c375976d81abe8fd88790c3",
-    "psim/store.py": "247cebfedd45c0e140496a3dce36fc95b19a389d334fa039e7091bcc216edd2a",
+    "psim/store.py": "f83a07a018ae04d90084776c00d06cec7f87a748382491b69eb5f4cae6148838",
     "psim/textutil.py": "f576e8dd960c0a3cfd51baa813a67e81b66662a17f9749df8ae2a5076f07421f",
     "psim/theorems.py": "600b9d3465a58d74d8be08e153bc4e71bb03b91a348f1e0e4d05369b0c945e01"
   }

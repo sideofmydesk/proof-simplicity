@@ -142,15 +142,17 @@ class Store:
         )
         self.db.commit()
 
-    def reset_failed(self, stages: Iterable[str], models: Iterable[str]) -> int:
-        """Puts requests marked 'failed' back to 'pending' with fresh attempts, so they are resent.
-        Only 'failed' (errors, attempts exhausted): truncated, refused and succeeded rows are kept.
+    def reset_failed(self, stages: Iterable[str], models: Iterable[str], status: str = "failed") -> int:
+        """Puts requests with this status ('failed' or 'truncated') back to 'pending' with fresh
+        attempts, so they are resent (with the current settings). Other rows are kept.
         Cost already recorded stays counted."""
+        if status not in ("failed", "truncated"):
+            raise ValueError(status)
         st, md = list(stages), list(models)
         cur = self.db.execute(
-            f"UPDATE requests SET status='pending', attempts=0, error=NULL, updated=? WHERE status='failed'"
+            f"UPDATE requests SET status='pending', attempts=0, error=NULL, updated=? WHERE status=?"
             f" AND stage IN ({','.join('?' * len(st))}) AND model IN ({','.join('?' * len(md))})",
-            [time.time(), *st, *md])
+            [time.time(), status, *st, *md])
         self.db.commit()
         return cur.rowcount
 

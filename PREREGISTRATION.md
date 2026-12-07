@@ -216,3 +216,11 @@ infrastructure failures, unrelated to content. On Ian's instruction, a new `psim
 `pending` with fresh tries; nothing else is resent and recorded spend is kept. It was used once,
 for `ergo` in `judge`. Requests that hit the token limit (`truncated`) are not resent by this
 option. Judging prompts, settings and the scoring rules are unchanged.
+
+**Deviation 6 (7 Dec 2026, after judging): higher token limit for Ergo, and resending its cut-off
+judge requests.** 42 Ergo judge requests stopped at the 16,000-token limit (`min_max_tokens`)
+before answering (all at exactly 16,000 tokens; successful answers averaged about 4,300), so
+28 Ergo comparisons still lacked one or both orders after Deviation 5. On Ian's instruction,
+Ergo's `min_max_tokens` was raised to 32,000, and a `--retry-truncated MODEL` option (beside
+`--retry-failed`) resent those 42 requests with the new limit. The prompt, the effort setting and
+the scoring are unchanged. Ergo requests already answered keep their original 16,000 limit.

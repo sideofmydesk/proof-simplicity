@@ -55,7 +55,7 @@ region = "us-east-1"
 usd_in = 1.10
 usd_out = 3.30
 price_factor = 1.0              # on-demand Converse calls: no batch discount
-min_max_tokens = 16000          # a reasoning model: with a small max_tokens it can return nothing
+min_max_tokens = 32000          # a reasoning model: with a small max_tokens it can return nothing (was 16000; Deviation 6, Dec 7)
 est_out_scale = 3.0             # planning only: expect about three times a Claude judge's output
 structured_output = false       # true = also send the schema as outputConfig (only if Ergo accepts it)
 
