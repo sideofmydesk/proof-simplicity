@@ -175,7 +175,8 @@ split is above: Sonnet's misses are in both orders; Opus has two order-2-only mi
 Round 2 (strict restyle, Fable, 12 pairs): raw 1.0, restyled 1.0.
 
 **Headline results** (report.md; read with Deviations 3–4 in mind)
-- H1: **no data**. No passing arm C pair with a Claude-panel verdict is labelled `unknown`.
+- H1: **no data**. Only two pairs are labelled `unknown` (Opus C03, Sonnet C03), and both arm C
+  proofs failed the correctness gate, so no passing proof is left in the stratum.
 - H2: no data (no `unknown` stratum). Tier A median ratio 1.96, tier D 1.62.
 - H3: **supported**. S and V are shorter than C (sign tests p < 1e-9), and the human win rate
   falls from 0.70 (C) to 0.41 (S) and 0.40 (V).
