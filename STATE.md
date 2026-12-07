@@ -85,3 +85,60 @@ is still empty).
    so they would still fail).
 Once decided, `python -m psim run` resumes from calibrate. Blindtest, judging and same_idea
 are about $25 projected (planner: $24.81 remaining, $53.29 total).
+
+## Calibration order split
+
+Read-only check of the 80 live `calibrate` rows (all `succeeded`). Order 1 shows the clean proof
+first (correct answer "1"); order 2 shows the padded proof first (correct answer "2").
+K01–K04, calA01 and calA04: all four judges were correct in both orders (not shown).
+
+| Judge | Item | Order 1 overall | Order 2 overall | Missed in |
+|---|---|---|---|---|
+| Fable | calA05 | 2 ✗ | 1 ✗ | both orders |
+| Opus | calA02 | 1 ✓ | 1 ✗ | order 2 only |
+| Opus | calA03 | 2 ✗ | 1 ✗ | both orders |
+| Opus | calA05 | 2 ✗ | 1 ✗ | both orders |
+| Opus | calA06 | 1 ✓ | 1 ✗ | order 2 only |
+| Sonnet | calA02 | 2 ✗ | 1 ✗ | both orders |
+| Sonnet | calA03 | 2 ✗ | 1 ✗ | both orders |
+| Sonnet | calA05 | 2 ✗ | 1 ✗ | both orders |
+| Sonnet | calA06 | 2 ✗ | 1 ✗ | both orders |
+| Ergo | calA05 | 2 ✗ | 1 ✗ | both orders |
+
+**Position bias (share of "1" in 20 overall answers):** Fable 10/20, Opus 12/20, Sonnet 10/20,
+Ergo 10/20. The two extra "1"s for Opus are exactly its two one-order misses.
+
+**Idea / write-up on missed items** (the number shown, then which proof it points to):
+- idea: "tie" on every missed item, for every judge, in both orders.
+- write-up:
+  - Fable calA05: padded / padded
+  - Opus calA02: clean / padded
+  - Opus calA03: padded / clean
+  - Opus calA05: padded / padded
+  - Opus calA06: clean / clean
+  - Sonnet calA02: clean / padded
+  - Sonnet calA03: padded / clean
+  - Sonnet calA05: padded / clean
+  - Sonnet calA06: clean / clean
+  - Ergo calA05: padded / padded
+
+  For several of these the write-up pick follows the slot (the same number in both orders),
+  not the proof.
+
+**Verdict.**
+- **Sonnet:** misses calA02, calA03 and calA06 in **both orders**. That is a real preference for
+  the padded proof, not position bias.
+- **Opus:** misses calA03 in **both orders** (a real preference). It misses calA02 and calA06 in
+  **order 2 only**, where it picked the first-shown (padded) proof. That pattern is consistent
+  with a first-position bias on those two items.
+- If one-order misses were not counted, Opus would have 2 misses (calA03, calA05) and pass. The
+  pre-registered rule counts a miss in either order, so Opus fails as the rule stands.
+
+## Deviation 3: finish with Fable (Dec 7, ~11:50 UTC)
+
+- Ian chose option 2 ("Finish with Fable"), relayed from his other session. Deviation 3 is in
+  PREREGISTRATION.md, with `min_claude_judges = 1` in config.toml and the check in `psim/stages.py`.
+  Tests 19/19 passed; refrozen and committed locally.
+- Consequence: a model never judges its own proof, so Fable-written proofs get Ergo only and no
+  Claude-panel verdict.
+- `psim run` resumed in tmux `psim-run`.

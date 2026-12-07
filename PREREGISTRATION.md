@@ -179,3 +179,20 @@ misses of 10) is unchanged.
 ## Licence
 
 Text and results CC BY 4.0; code MIT. Contact: research@sideofmydesk.com.
+
+**Deviation 3 (7 Dec 2026, after calibration, before any clarity judging): one Claude judge.**
+With the padded proofs from Deviation 2, calibration passed Fable (1 miss, calA05) and Ergo
+(1 miss, calA05) and dropped Opus and Sonnet (4 misses each: calA02, calA03, calA05, calA06).
+Split by order, Sonnet missed all four items in both orders, a consistent preference for the
+padded proof. Opus missed calA03 and calA05 in both orders, and calA02 and calA06 only when the
+padded proof was shown first. calA05 is a weak item: after restyling, its padded version is
+only 1.16× the length of the clean one, and every judge missed it. Under step 10 the run stops
+with fewer than 2 Claude judges. Ian chose to go on with Fable as the only Claude judge, beside
+Ergo; the new setting `min_claude_judges = 1` records that. The miss limit (2 of 10) and the
+calibration result are unchanged, and Opus and Sonnet stay dropped. Consequences:
+(a) a model never judges its own proof, so **Fable-written proofs have no Claude-panel verdict**
+and are judged by Ergo only; (b) Fable sees each Opus and Sonnet comparison in both orders, and
+a side wins only if Fable picks it in both orders; (c) the blinding test uses Fable on Opus and
+Sonnet proofs only, so it may have fewer than 20 pairs; (d) H1–H4 under the Claude panel rest on
+one judge and on Opus and Sonnet proofs only, and the report must say so; H5 compares Fable with
+Ergo on those pairs.

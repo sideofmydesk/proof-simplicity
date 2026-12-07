@@ -376,8 +376,9 @@ def _after_calibrate(ctx: Context) -> None:
     # A second-panel judge that fails calibration is left out of the family-bias check (and the
     # report says so); it never stops the main study.
     ctx.store.kv_set("second_judges_ok", [j for j in second if len(misses[j]) <= limit])
-    if len(ok) < int(ctx.cfg.judging["judges_per_item"]):
-        raise RuntimeError(f"only {len(ok)} judges passed calibration ({ok}); the plan needs at least 2")
+    need = int(ctx.cfg.judging.get("min_claude_judges", ctx.cfg.judging["judges_per_item"]))
+    if len(ok) < need:
+        raise RuntimeError(f"only {len(ok)} judges passed calibration ({ok}); the plan needs at least {need}")
 
 
 def _after_blindtest(ctx: Context) -> None:

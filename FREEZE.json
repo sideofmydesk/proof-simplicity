@@ -1,9 +1,9 @@
 {
-  "sha256": "83adc34652482e43ee1b57e8ecb7075e1f32755623837e03e9e85fab1e4d3977",
-  "frozen_at": "2026-12-07T03:06:34Z",
+  "sha256": "e45a020b5e4720d7e7858cbb8b89fe3ff5784f83feae92c452b46b8e2f33c396",
+  "frozen_at": "2026-12-07T11:51:47Z",
   "files": {
-    "PREREGISTRATION.md": "4f635fcfd48d3807d17b0119cdcc19fd6e7f4316e7dbd217f2777289815068c6",
-    "config.toml": "ebaa1b35282e66b42eb2f6b58efef9a3decae5ca98fff251534e7f1493fbcd6b",
+    "PREREGISTRATION.md": "d7da264e24e0d280395d5a3fbe78bc1e71faa0b8882c8360f841b09698fbfb66",
+    "config.toml": "275223e5c4f9cde71fc4a4dc991895b8788c76a4f7eb828ece4599ca32fe9925",
     "prompts/README.md": "4d3515d68b200ba1be35a45af8f22514f8c7f36b94b97601807f38623bc56778",
     "prompts/arm_C.txt": "489dbefd8c242587c48dcd8d20c3f1312fa3dbbcbb9e95b00d3c54c2589b66e3",
     "prompts/arm_S.txt": "8d86b72798070ab189d9d8a22cf6791e3d68d7903480f9afd38ae4d6d700da86",
@@ -67,7 +67,7 @@
     "psim/runner.py": "bf4a70d84370596b15a0e91927e8f0cd007fe18173db37a713c67579031abe53",
     "psim/schemas.py": "96a0aae7f55a58ec39892d03aa8fa3f3d9e654d6581b9080360421b2ab3359e0",
     "psim/scoring.py": "7a0b293ddf7d4bd634641d0938dc8a34c1dfd7d33a7628cb606893d1f7b3a861",
-    "psim/stages.py": "35d6fa3bfcec7ce6e93b9a3f88ba22f2a618f66e111b14a7f15d32932c97e9c7",
+    "psim/stages.py": "a4da3dcf4309df21b9b9fd425c233b7c20abf6d26c375976d81abe8fd88790c3",
     "psim/store.py": "0685338b9e94c4d5700beb6a2e80bba7f466b6edc34a7d9f1a1cbb147c5f5956",
     "psim/textutil.py": "f576e8dd960c0a3cfd51baa813a67e81b66662a17f9749df8ae2a5076f07421f",
     "psim/theorems.py": "600b9d3465a58d74d8be08e153bc4e71bb03b91a348f1e0e4d05369b0c945e01"

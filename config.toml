@@ -171,6 +171,7 @@ easy_grade_tiers = ["A", "D"]         # graded with [stages.grade_easy]; tiers B
 orders_per_judge = 1                  # 1 = judge 1 sees AI first, judge 2 sees it second (a side wins only if both pick it); 2 = each judge sees both orders (doubles judge cost)
 trimmed_form_arms = ["C"]             # arms that also get the claims-only (length-controlled) comparison
 calibration_max_misses = 2            # judges missing more than this many of 10 are dropped
+min_claude_judges = 1                 # was 2 (judges_per_item): only Fable passed calibration; Deviation 3, Dec 7
 blindtest_pairs = 20
 blindtest_max_rate = 0.65             # above this, tighten the restyle (see README)
 restyle_prompt = "restyle_strict.txt" # was restyle.txt: blinding test failed (raw 1.0, restyled 1.0); Deviations, Dec 7
