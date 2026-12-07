@@ -20,8 +20,8 @@ Side Of My Desk™ proof-simplicity study. Live log for the overnight run; newes
   in the DB as `superseded_*` / status `superseded`, not deleted, so their $1.76 still counts
   towards the caps. (The README's `DELETE` recipe would have dropped that spend from the guard.)
   Tests 19/19 passed. Refroze, committed 463fcb2 (local, not pushed).
-- **03:10** `calib_bloat` alone: Sonnet made all 10 padded proofs ($0.08). They are 1.3–12×
-  the clean length (most 6–12×), longer than the "about twice" asked for, so calibration is
+- **03:10** `calib_bloat` alone: Sonnet made all 10 padded proofs ($0.08). They are 1.3–14×
+  the clean length (median about 7×), longer than the "about twice" asked for, so calibration is
   an easy test. No wording about padding leaked into the texts.
 - **03:12** Full `psim run` started in tmux `psim-run`.
 - **03:12–03:24** Restyle (strict), fidelity and extract all redone. Then **calibrate stopped the
@@ -57,7 +57,7 @@ result. The README says: "talk it through before going on."
   were never missed. All 80 answers parsed: no refusals, no errors.
 - calA05 is a weak item. Its "clean" human proof writes out all 32 strings, and after restyling
   the padded version is only 1.16× longer (571 vs 660 words). Every judge missed it.
-- Otherwise the restyled padded proofs are 1.9–5.2× longer, yet Opus and Sonnet still preferred
+- Otherwise the restyled padded proofs are 1.8–5.6× longer, yet Opus and Sonnet still preferred
   them on calA02/03/06: they favour the explicit long version over the terse human one. That
   bears directly on H1/H4.
 
@@ -84,4 +84,4 @@ is still empty).
 3. Replace or drop calA05 as a defective item and re-score (Opus and Sonnet would still miss 3,
    so they would still fail).
 Once decided, `python -m psim run` resumes from calibrate. Blindtest, judging and same_idea
-are about $23 projected.
+are about $25 projected (planner: $24.81 remaining, $53.29 total).
