@@ -218,3 +218,21 @@ Round 2 (strict restyle, Fable, 12 pairs): raw 1.0, restyled 1.0.
   covered only the failed ones. Truncated attempts cost about $0.056 each at the 16k limit, so
   resending them (ideally with a higher `min_max_tokens`, a further deviation) would be roughly
   $2.50–5. The AWS access key is still in place.
+
+## Ergo token-limit retry (Dec 7, ~13:55 UTC)
+
+- Ian: "increase the limit and retry" (relayed). Deviation 6: Ergo `min_max_tokens` 16,000 → 32,000,
+  plus a new `--retry-truncated MODEL` option. Ran `psim run --stage judge --retry-truncated ergo`.
+- All 42 resent requests **succeeded** (longest answer 30,282 tokens, close to the new limit).
+  Cost **$2.66** on Bedrock.
+- My new option had a name clash that crashed the runner's closing status print (exit 1) after
+  the results were saved. Fixed, noted in Deviation 6, tests 19/19, refrozen (62139cc).
+- **Ergo comparisons incomplete: 0 of 261.** All 522 Ergo judge requests succeeded.
+- Updated results:
+  - H3, H4: unchanged (Fable only). H3 supported; H4 not supported (0.51, 0.42–0.59, n = 130).
+  - H5: still no family bias, now on **130** shared comparisons (was 118). Fable's human win rate
+    is 0.51 and Ergo's 0.55; difference +0.05 (95% CI −0.02 to +0.12; flag needs > 0.10 with CI > 0).
+    Kappa 0.59. Single-order picks: Fable picks the human proof 0.55 of the time, Ergo 0.60 (n = 260).
+- **Spend:** Anthropic $29.56; Bedrock $15.66. Total **$45.22**.
+- Still open for Ian: 14 disputed proofs in `results/human_review.csv`. The AWS access key is
+  still in place.
