@@ -261,3 +261,16 @@ Round 2 (strict restyle, Fable, 12 pairs): raw 1.0, restyled 1.0.
   still send. I did not run it, since only judging was in scope.
 - Still open: the 11 disputed AI proofs (excluded unless Ian decides them), and the AWS access key,
   which is still in place.
+
+## AWS key (Dec 7, ~19:30 UTC)
+
+- Ian: "Delete the AWS key" (relayed). The key belonged to IAM user `proof-simplicity`; its ID and
+  the account number were removed from this file before the repository was made public.
+- `aws iam delete-access-key` with the key itself: **AccessDenied** (its policy is invoke-only).
+  **The key is still active in AWS.** Ian needs to delete it in the IAM console (or with admin credentials).
+- Removed the local copy: the `[proof-simplicity]` section of `~/.aws/credentials` (the file is now
+  empty) and the empty `[profile proof-simplicity]` from `~/.aws/config`. Other SSO
+  profiles are untouched. No other copy found in the repo, `~/.psim-key`, shell rc files, history or
+  the AWS CLI caches. Ergo/Bedrock stages can no longer run from this box.
+- Update (Dec 7, ~21:53 UTC): Ian deleted the access key and the console login from his own machine.
+  The IAM user remains, with no keys.
