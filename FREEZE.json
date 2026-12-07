@@ -1,8 +1,8 @@
 {
-  "sha256": "8bcc76a19fffba1deff5c0a9c8673ba55c5b91b82034cf3c2177e35a04c185d3",
-  "frozen_at": "2026-12-07T13:55:16Z",
+  "sha256": "f841dd2be9567ef745fae8e822e3e102e89192c2ecb543b7e361911edbb68972",
+  "frozen_at": "2026-12-07T19:12:15Z",
   "files": {
-    "PREREGISTRATION.md": "130b863fd53025d5d176e5e32ef54cf1d570ebcea42c98a2c65ba54ee508d2a0",
+    "PREREGISTRATION.md": "b4772cf406949c09db3d7a6e769b917f01d829adb6754344568414e96d8754b4",
     "config.toml": "08dfcd14fe34864729ff835a311cbad580a261a247419b2ff5c155e525982d9e",
     "prompts/README.md": "4d3515d68b200ba1be35a45af8f22514f8c7f36b94b97601807f38623bc56778",
     "prompts/arm_C.txt": "489dbefd8c242587c48dcd8d20c3f1312fa3dbbcbb9e95b00d3c54c2589b66e3",
@@ -63,7 +63,7 @@
     "psim/freeze.py": "32bb67e00c186fa6779221f99909f6d007f5ac029b4fcf1d2239acec3f5bd8b8",
     "psim/pricing.py": "40a4f1b879783ee2062e47ee6c018753d456ea51455fc389d3d394d64712c6e7",
     "psim/proofs.py": "63160d1e058a402a48fefc340cb4b2ab2cf0a28cd3b0e2fe8d4567a516afce5e",
-    "psim/report.py": "5d9d9e408b2467055eb1ed0b766e4b07a1f5f3e62d2e3ce63eebbc19cd8b5049",
+    "psim/report.py": "9ca8a3edfd8ed9c7e6cd711ee78c29ae400add97f440f732b48ecfba25914c3f",
     "psim/runner.py": "bf4a70d84370596b15a0e91927e8f0cd007fe18173db37a713c67579031abe53",
     "psim/schemas.py": "96a0aae7f55a58ec39892d03aa8fa3f3d9e654d6581b9080360421b2ab3359e0",
     "psim/scoring.py": "7a0b293ddf7d4bd634641d0938dc8a34c1dfd7d33a7628cb606893d1f7b3a861",

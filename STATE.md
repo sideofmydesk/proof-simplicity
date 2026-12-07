@@ -236,3 +236,28 @@ Round 2 (strict restyle, Fable, 12 pairs): raw 1.0, restyled 1.0.
 - **Spend:** Anthropic $29.56; Bedrock $15.66. Total **$45.22**.
 - Still open for Ian: 14 disputed proofs in `results/human_review.csv`. The AWS access key is
   still in place.
+
+## Human review decisions (Dec 7)
+
+- Ian read the 3 disputed **human** proofs and marked all three **pass**: A02, B02, B04. Recorded in
+  `results/human_review_decisions.csv` (that folder is git-ignored, so this list is the record:
+  `H-human-A02-0,pass`, `H-human-B02-0,pass`, `H-human-B04-0,pass`).
+- **No re-judging was needed, and none was done.** The judge stage only checks the AI proof's gate,
+  so the comparisons against these three human proofs (24 Claude-panel: 18 full + 6 trimmed;
+  35 Ergo) had already been judged in the earlier runs. All 118 of their requests (48 Fable, 70 Ergo)
+  had succeeded. Scoring didn't check the human gate either, so **the results reported before this
+  decision already counted them**. That was contrary to step 5 of the plan, which leaves out
+  undecided disputes. Recorded as Deviation 7. With Ian's decisions it is now as planned.
+- The 11 disputed **AI** proofs have no decision and stay excluded. They were never judged (0 judge
+  rows), so they appear in no comparison and no hypothesis. The report now says so under "Checks on
+  the method".
+- `psim report` changes: human proofs passing the gate 19 → 22 of 24; disputed 14 → 11; Ergo
+  observer-grading sample 213 → 216 (agreement 0.98, kappa 0.32). **H3, H4 and H5 are unchanged:**
+  - H3 supported: human win rate 0.70 (C) → 0.41 (S) / 0.40 (V).
+  - H4 not supported: 0.51 (95% CI 0.42–0.59), n = 130.
+  - H5 no family bias: Fable 0.51 vs Ergo 0.55, difference +0.05 (−0.02 to +0.12), kappa 0.59, n = 130.
+- Tests 19/19; refrozen. **Spend unchanged:** Anthropic $29.56, Bedrock $15.66, total $45.22.
+- Note: `psim check` projects $6.42 Anthropic + $0.29 Bedrock for whatever a full `psim run` would
+  still send. I did not run it, since only judging was in scope.
+- Still open: the 11 disputed AI proofs (excluded unless Ian decides them), and the AWS access key,
+  which is still in place.

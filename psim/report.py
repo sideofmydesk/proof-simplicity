@@ -76,6 +76,11 @@ def write(ctx: Context) -> Results:
     for k, v in res.extra.items():
         lines.append(f"- {k}: {_fmt(v) if not isinstance(v, (list, dict)) else json.dumps(v)}")
     lines.append(f"- blinding test: {json.dumps(ctx.store.kv_get('blindtest_rates'))}")
+    decided = P._human_decisions(ctx)
+    lines.append(f"- human review: {len(decided)} disputed proofs decided in human_review_decisions.csv "
+                 f"({', '.join(f'{k} {v}' for k, v in sorted(decided.items())) or 'none'}); "
+                 f"{len(res.extra.get('disputed', []))} still undecided are left out of every comparison "
+                 "and every hypothesis")
     (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return res
 

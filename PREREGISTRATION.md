@@ -226,3 +226,14 @@ Ergo's `min_max_tokens` was raised to 32,000, and a `--retry-truncated MODEL` op
 the scoring are unchanged. Ergo requests already answered keep their original 16,000 limit. A
 variable-name clash in that option crashed the runner's closing status printout after the
 results were saved; it was fixed (no effect on any request or result) and the study refrozen.
+
+**Deviation 7 (7 Dec 2026, after judging): human-review decisions applied after judging.**
+Grading left 14 proofs disputed: 3 human proofs (A02, B02, B04) and 11 AI proofs. Ian read the
+three human proofs and marked all three **pass** in `human_review_decisions.csv` (step 5). The
+judge stage checks only the AI proof's gate, and scoring did not check the human proof's gate, so
+the comparisons against these three human proofs (24 Claude-panel and 35 Ergo comparisons) had
+already been judged and were counted in the results reported before the decision, contrary to
+step 5 ("undecided disputes are left out"). With the decisions recorded they are counted as
+planned. No request was resent and nothing was spent; the hypothesis results are unchanged. The
+11 disputed AI proofs have no decision and stay out of every comparison and hypothesis (they were
+never judged). The report now states the number of decided and undecided disputes.
