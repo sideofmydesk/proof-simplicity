@@ -146,7 +146,7 @@ Ergo 10/20. The two extra "1"s for Opus are exactly its two one-order misses.
   again** under the strict restyle. With only Fable judging, there are 12 pairs (Opus and Sonnet
   proofs only). Fable identified the AI proof in 12/12 raw and 12/12 restyled pairs
   (confidence 0.72–0.9; limit 0.65). The runner stopped before judging (exit 4). Spend so far:
-  Anthropic $25.80, Bedrock $2.90.
+  Anthropic $25.79, Bedrock $2.90.
 - **Stopped here, waiting for Ian.** The overnight brief said to go on with
   `--accept-blinding-risk` (recorded as a deviation). The note relayed from Ian's other session
   says to stop and report if blinding fails again. Ian's own relayed words ("Finish with Fable")
