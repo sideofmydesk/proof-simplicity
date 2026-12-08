@@ -1,7 +1,12 @@
 # Commit map
 
-On 8 December 2026, before this repository was made public, its history was rewritten once.
-Every commit ID changed. Nothing else in the study changed.
+On 8 December 2026, before the study's code was made public, its history was rewritten once.
+That rewritten history was pushed to this new repository. Every commit ID changed, but
+nothing else in the study did.
+
+The history from before the rewrite is kept in the private repository
+sideofmydesk/proof-simplicity-archive. It
+still holds the seven texts, so it will not be made public.
 
 What the rewrite did:
 
