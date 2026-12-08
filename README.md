@@ -330,5 +330,7 @@ The Lean add-on in the plan (formal proofs of the tier A theorems through Claude
 ## Licence
 
 Text, prompts, theorem notes and results: CC BY 4.0. Code (`psim/`, `tests/`): MIT
-(`LICENSE`). Third-party proof texts keep their own licences, given in each theorem file.
+(`LICENSE`). Third-party proof texts keep their own licences, given in each theorem file. Seven of them
+(B01 to B06 and C03) are not included here because their sources do not allow redistribution;
+each file links its source. COMMIT-MAP.md explains the one history rewrite this caused.
 Contact: research@sideofmydesk.com.

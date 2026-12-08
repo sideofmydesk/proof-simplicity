@@ -1,6 +1,7 @@
 # Run state (overnight 6–7 Dec 2026)
 
 Side Of My Desk™ proof-simplicity study. Live log for the overnight run; newest entries at the bottom.
+Commit IDs in this file predate the 8 Dec 2026 history rewrite; COMMIT-MAP.md gives each one's new ID.
 
 ## Setup
 
